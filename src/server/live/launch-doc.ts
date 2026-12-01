@@ -1,4 +1,5 @@
 import "server-only";
+import { withEvent } from "@/lib/launch/history";
 import type { Prisma } from "@prisma/client";
 import { db, hasDb } from "@/server/db";
 import type { Approval, LaunchProduct } from "@/lib/launch/types";
@@ -10,7 +11,7 @@ export async function recordDecision(lid: string, decision: "approved" | "change
   if (!row) return null;
   const p = row.data as unknown as LaunchProduct;
   if (onlyClient && p.clientId !== onlyClient) return null;
-  const approval: Approval = { ...p.approval, state: decision, decidedAt: Date.now(), receipt, note, by };
+  const approval: Approval = withEvent({ ...p.approval, state: decision, decidedAt: Date.now(), receipt, note, by }, { kind: decision, by, note: note || undefined, receipt });
   const next: LaunchProduct = { ...p, approval, updatedAt: Date.now() };
   await db().doc.update({ where: { kind_id: { kind: "launch", id: lid } }, data: { data: next as unknown as Prisma.InputJsonValue, updatedBy: by } });
   return next;

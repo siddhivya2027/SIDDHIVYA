@@ -5,6 +5,8 @@ import { AutoAlerts } from "@/components/launch/auto-alerts";
 import { LiveGate } from "@/components/live/live-gate";
 import { LIVE } from "@/lib/live/mode";
 import { Sidebar } from "@/components/shell/sidebar";
+import { CopyGuideHost } from "@/components/shared/copy-guide";
+import { HelpBot } from "@/components/shell/help-bot";
 import { Topbar } from "@/components/shell/topbar";
 import { Sheet, Skeleton } from "@/components/ui";
 import { useStore } from "@/lib/store";
@@ -40,6 +42,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-dvh overflow-hidden">
       {!LIVE && <AutoAlerts />}
+      <CopyGuideHost />
+      {!fullBleed && <HelpBot />}
       <div className="hidden lg:block"><Sidebar /></div>
       <Sheet open={navOpen} onOpenChange={setNavOpen} title="Navigation" side="left"><Sidebar mobile onNavigate={() => setNavOpen(false)} /></Sheet>
       <div className="flex min-w-0 flex-1 flex-col">

@@ -59,6 +59,23 @@ Use two browsers (or one normal + one private window): **Browser A = team**, **B
 | P9 | Same saree with Blinkit switched on | Warning: quick-delivery apps mostly take daily-need items | |
 | P10 | Sellers → Add seller → What they sell "Silk sarees" | Hint "Not food — no FSSAI needed"; checklist FSSAI shows "Not needed" | |
 
+## 1c. Updates from 1 Dec evening
+
+| ID | Steps | Expected | ✔ |
+|---|---|---|---|
+| U1 | Seller login → Dashboard | "Seller details" box: business, owner, WhatsApp, social media number, GST, FSSAI (food only); missing items in orange | |
+| U2 | Owner → Dashboard → pick one seller | Same Seller details box, with Edit link to Sellers | |
+| U3 | Sellers → edit a seller → put the agency number as Social media number → Save | Refused: "That is the agency number" | |
+| U4 | Send a product for approval → seller asks changes with a note → team changes Amazon price → send again → seller approves | "All updates so far" shows all 4 steps, the note, and "Amazon price Rs A → Rs B" | |
+| U5 | Mark Amazon live (or Done by hand) | Amazon row turns light green; product row in One-Click Launch turns light green; chip shows ✓ Amazon | |
+| U6 | Seller product page: Facebook / Instagram / WhatsApp / Google rows | Pieces and "You keep" now show (with "no app fee") instead of "—" | |
+| U7 | Manual push → any Copy | Popup "Copied ✓ — now paste it here" with the exact place, steps and an Open button | |
+| U8 | Alerts & offers → WhatsApp offers → pick Seller → add buyer → Send | No more "Which seller is this for?" | |
+| U9 | Reel maker → pick product → Record → Instagram Reel (no Meta keys) | Step-by-step popup (copy caption, download, open Instagram) → Mark posted → "Move to Meta Ads" popup that cannot be closed | |
+| U10 | Press "Move to Meta Ads" | Meta Ads — boost posts page with that post highlighted → budget/days → Ad started (or Skip with reason) | |
+| U11 | Reel maker with real Meta keys → Facebook Story | Posts directly; then Meta Ads popup | |
+| U12 | Round "S" button bottom-right inside the app → ask "where is the button to push manually" / seller: "when will I get money" | Correct answer with an Open button | |
+
 ## 2b. Seller onboarding checklist
 
 | ID | Steps | Expected | ✔ |

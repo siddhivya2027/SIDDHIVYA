@@ -31,10 +31,13 @@ export function ChannelDots({ p }: { p: LaunchProduct }) {
     <span className="flex flex-wrap gap-1">
       {p.listings.filter((l) => l.enabled).map((l) => {
         const st = p.jobs[l.channel]?.state ?? "idle";
-        const on = st === "live" || st === "demo_live" || st === "uploaded";
+        const live = st === "live" || st === "demo_live";
+        const waiting = st === "uploaded" || st === "needs_upload" || st === "sending";
+        const bad = st === "failed" || st === "needs_connection";
         return (
-          <span key={l.channel} title={`${CH[l.channel].label}: ${JOB[st].label}`} className={cn("inline-flex h-5 items-center rounded-full border px-1.5 text-[10.5px] font-semibold", on ? "border-transparent text-white" : "border-line text-faint")} style={on ? { background: CH[l.channel].color } : undefined}>
-            {CH[l.channel].label.split(" ")[0]}
+          <span key={l.channel} title={`${CH[l.channel].label}: ${JOB[st].label}`} className={cn("inline-flex h-5 items-center gap-1 rounded-full border px-1.5 text-[10.5px] font-semibold",
+            live ? "border-pos/40 bg-pos-soft text-pos" : waiting ? "border-warn/40 bg-warn-soft text-warn" : bad ? "border-neg/40 bg-neg-soft text-neg" : "border-line text-faint")}>
+            {live && <span aria-hidden>✓</span>}{CH[l.channel].label.split(" ")[0]}
           </span>
         );
       })}

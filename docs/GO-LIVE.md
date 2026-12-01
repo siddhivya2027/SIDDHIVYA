@@ -71,6 +71,16 @@ Channels & stock → choose the seller → "<seller>'s own account keys" → Key
 
 The keys are locked on the server and never shown again. Upload-sheet apps (Meesho, Blinkit, Zepto, Instamart, Google) need no keys.
 
+## 7b. Direct posting of reels and stories (Instagram + Facebook)
+
+Reel maker can post Reels, Stories and photo Posts straight to the seller's Instagram and Facebook Page.
+It needs, for each seller (Channels & stock → Keys): `META_PAGE_ID`, `META_PAGE_TOKEN`, `META_IG_USER_ID`.
+The Meta app behind that token needs these permissions: `pages_manage_posts`, `pages_read_engagement`,
+`instagram_basic`, `instagram_content_publish`. For accounts that are not admins/testers of the Meta app, Meta's
+App Review must approve them first (this can take days or weeks). Until then every button shows the step-by-step
+way (copy caption → download → open the app → Mark posted) and it still goes to Meta Ads afterwards.
+Video must be MP4: record in the latest Chrome or Edge on a computer.
+
 ## 8. Check the morning job
 
 ```text

@@ -16,6 +16,9 @@ import { isSellerLogin } from "@/lib/live/auth-client";
 import { LIVE } from "@/lib/live/mode";
 import { useLiveOrders } from "@/lib/live/orders";
 import { useStore } from "@/lib/store";
+import { EVENT_LABEL } from "@/lib/launch/history";
+import { fmtDateTime as when } from "@/lib/dates";
+import { Building2, Pencil } from "lucide-react";
 
 const DAY = 86400000;
 const dayKey = (ts: number) => new Date(ts).toDateString();
@@ -98,6 +101,8 @@ export default function DashboardPage() {
         </>
       } />
 
+      {seller !== "all" && <SellerDetails clientId={seller} canEdit={!sellerLogin} />}
+
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard label="Sales, last 30 days" value={inr(sales30)} delta={delta} goodWhen="up" hint="Price buyers paid, incl. GST" />
         <MetricCard label="Orders, last 30 days" value={String(last30.length)} hint={`${last30.reduce((a, o) => a + o.qty, 0)} packs`} />
@@ -159,6 +164,8 @@ export default function DashboardPage() {
         </Card>
       </div>
 
+      <RecentUpdates products={products} sellerName={sellerName} showSeller={!sellerLogin} />
+
       <Card className="mt-4">
         <CardHeader title="Latest orders" action={<Link href="/orders" className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent"><Wallet className="size-4" />Orders & money</Link>} />
         {orders.length === 0 ? <p className="px-5 pb-5 text-[13px] text-muted">No orders yet.</p> : (
@@ -175,5 +182,61 @@ export default function DashboardPage() {
         )}
       </Card>
     </>
+  );
+}
+
+/** Who the seller is — shown to the seller (their own) and to the team when one seller is picked. */
+function SellerDetails({ clientId, canEdit }: { clientId: string; canEdit: boolean }) {
+  const c = useSellers().find((x) => x.id === clientId);
+  const st = useStore((s) => s.sellerSetup[clientId]);
+  if (!c) return null;
+  const food = isFoodBusiness(c.industry);
+  const ph = (n?: string) => (n ? `+${n.replace(/^\+/, "")}` : "");
+  const rows: [string, string, boolean?][] = [
+    ["Business / company", c.name],
+    ["Owner", c.contact.name],
+    ["WhatsApp", ph(st?.phone)],
+    ["Social media number", ph(st?.socialPhone) || (st?.phone ? `${ph(st.phone)} (same as WhatsApp)` : "")],
+    ["Email (login)", c.contact.email],
+    ["Town", c.city],
+    ["Sells", c.industry],
+    ["GST number", st?.gstin ?? "", true],
+    ...(food ? [["FSSAI number", st?.fssaiNumber ? `${st.fssaiNumber}${st.fssaiExpiry ? ` · valid till ${new Date(st.fssaiExpiry).toLocaleDateString("en-IN")}` : ""}` : "", true] as [string, string, boolean]] : []),
+  ];
+  return (
+    <Card className="mb-4">
+      <CardHeader title={<span className="inline-flex items-center gap-2"><Building2 className="size-4 text-accent" />Seller details</span>} subtitle={canEdit ? "From Sellers and Channels & stock." : "If anything is wrong, tell the team on WhatsApp and they will correct it."}
+        action={canEdit ? <Link href="/sellers" className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent"><Pencil className="size-3.5" />Edit</Link> : undefined} />
+      <dl className="grid gap-x-6 gap-y-3 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map(([k, v, need]) => (
+          <div key={k} className="min-w-0">
+            <dt className="text-[11.5px] font-semibold tracking-wide text-faint uppercase">{k}</dt>
+            <dd className={`mt-0.5 truncate text-[13.5px] ${v ? "font-medium" : need ? "text-warn" : "text-faint"}`}>{v || (need ? "Missing — needed to sell" : "—")}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  );
+}
+
+/** Every approval step on every product, newest first. */
+function RecentUpdates({ products, sellerName, showSeller }: { products: { id: string; name: string; clientId: string; approval: { history?: { at: number; kind: keyof typeof EVENT_LABEL; by?: string; note?: string; changes?: string[] }[] } }[]; sellerName: (id: string) => string; showSeller: boolean }) {
+  const items = products.flatMap((p) => (p.approval.history ?? []).map((e) => ({ p, e }))).sort((a, b) => b.e.at - a.e.at).slice(0, 10);
+  return (
+    <Card className="mt-4">
+      <CardHeader title="All updates on products" subtitle="Every step — sent, changes asked, sent again, approved, live — not only the last one." />
+      {items.length === 0 ? <p className="px-5 pb-5 text-[13px] text-muted">No updates yet.</p> : (
+        <ul className="divide-y divide-line px-5 pb-3">
+          {items.map(({ p, e }, i) => (
+            <li key={`${p.id}-${e.at}-${i}`} className="py-2.5 text-[13px]">
+              <Link href={`/launch/${p.id}`} className="hover:underline"><b>{EVENT_LABEL[e.kind]}</b> · {p.name}{showSeller ? <span className="text-muted"> · {sellerName(p.clientId)}</span> : null}</Link>
+              <p className="text-[11.5px] text-faint">{when(e.at)}{e.by ? ` · ${e.by}` : ""}</p>
+              {e.note && <p className="text-[12.5px]">“{e.note}”</p>}
+              {e.changes && e.changes.length > 0 && <p className="text-[12.5px] text-muted">{e.changes.join(" · ")}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }

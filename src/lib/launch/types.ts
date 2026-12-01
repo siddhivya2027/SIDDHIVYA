@@ -44,8 +44,22 @@ export interface PublishJob {
 }
 
 export type ApprovalState = "not_sent" | "sent" | "approved" | "changes";
+/** One step in a product's approval story. */
+export interface ApprovalEvent {
+  at: number;
+  kind: "submitted" | "sent" | "approved" | "changes" | "live";
+  by?: string;
+  note?: string;
+  receipt?: string;
+  /** What the team changed since the last send, in plain words. */
+  changes?: string[];
+  /** Price on each app at the moment it was sent. */
+  prices?: Partial<Record<ChannelId, number>>;
+}
 export interface Approval {
   state: ApprovalState;
+  /** Every step so far — sent, changes asked, sent again, approved. */
+  history?: ApprovalEvent[];
   token?: string;
   link?: string;
   signed?: boolean;
@@ -60,6 +74,17 @@ export interface AdPlan { dailyBudget: number; split: Record<"meta" | "amazon_ad
 
 export interface Photo { id: string; src: string; w: number; h: number }
 
+export type PostTarget = "ig_reel" | "ig_story" | "ig_post" | "fb_reel" | "fb_story" | "fb_post";
+export interface SocialPost {
+  id: string;
+  at: number;
+  target: PostTarget;
+  url?: string;
+  by?: string;
+  /** true = posted by SIDDHIVYA through Meta's API; false = posted by hand and marked here. */
+  direct: boolean;
+  ad: { state: "todo" | "started" | "skipped"; budget?: number; days?: number; at?: number; note?: string; by?: string };
+}
 export interface LaunchProduct {
   id: string;
   clientId: string; // the seller
@@ -94,6 +119,8 @@ export interface LaunchProduct {
   liveSince?: number;
   /** Sent in by the seller from their own login — the team completes it. */
   submitted?: { by: string; at: number; note: string };
+  /** Reels, stories and posts made for this product on Instagram / Facebook, and whether each was moved to Meta Ads. */
+  posts?: SocialPost[];
   /** MANUAL: the town/area to win first and nearby places, comma separated (e.g. "Vijayawada, Benz Circle, Guntur"). */
   areas?: string;
   /** MANUAL: other names people type, incl. local language (e.g. "kaju barfi, కాజు కట్లి"). */
@@ -126,6 +153,8 @@ export interface SellerSetup {
   ownContactConfirmed?: boolean; // accounts use the SELLER's own mobile + email, not the agency's
   photosReady?: boolean;
   teamAccess?: boolean; // seller invited our team as a user on the marketplaces
+  /** Number used for the seller's Facebook / Instagram / WhatsApp Business (if different from the owner's WhatsApp). */
+  socialPhone?: string;
 }
 
 export interface AlertRules { lowStockUnits: number; dailyReport: boolean; reportHour: number; onOrder: boolean; onApproval: boolean; lastDailyReport?: string }

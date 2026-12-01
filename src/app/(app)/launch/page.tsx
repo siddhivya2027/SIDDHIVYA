@@ -53,11 +53,11 @@ export default function LaunchListPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-left text-[13px]">
               <thead className="border-y border-line bg-raised text-[12px] text-muted">
-                <tr>{["Product", "Seller", "Price", "Stock", "Seller approval", "Channels (filled = live)", "Updated"].map((h) => <th key={h} className="px-4 py-2 font-medium">{h}</th>)}</tr>
+                <tr>{["Product", "Seller", "Price", "Stock", "Seller approval", "Apps (green = live)", "Updated"].map((h) => <th key={h} className="px-4 py-2 font-medium">{h}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {launches.map((p) => (
-                  <tr key={p.id} className="cursor-pointer hover:bg-raised/60" onClick={() => router.push(`/launch/${p.id}`)}>
+                  <tr key={p.id} className={`cursor-pointer hover:bg-raised/60 ${Object.values(p.jobs).some((j) => j?.state === "live" || j?.state === "demo_live") ? "bg-pos-soft/50 shadow-[inset_4px_0_0_var(--pos)]" : ""}`} onClick={() => router.push(`/launch/${p.id}`)}>
                     <td className="px-4 py-2.5"><Link href={`/launch/${p.id}`} className="flex items-center gap-2.5 font-medium" onClick={(e) => e.stopPropagation()}><PhotoThumb p={p} size={36} /><span>{p.name || "Untitled product"}{p.submitted && <Badge tone="ai" className="ml-1.5">From seller</Badge>}<span className="block text-[11.5px] font-normal text-faint">{p.brand} · {p.size}</span></span></Link></td>
                     <td className="px-4 py-2.5">{sellerName(p.clientId)}</td>
                     <td className="tnum px-4 py-2.5">{p.price ? inr(p.price) : "—"}</td>

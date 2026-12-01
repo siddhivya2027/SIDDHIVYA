@@ -81,22 +81,23 @@ test("A06 sellers cannot manage logins, save data, keys, publish or fetch orders
   assert.equal((await sync.POST(req("/s", { cookie: seller, body: {} }))).status, 403);
 });
 
-test("A07 team saves data; each seller sees only their own products, orders and seller record", async () => {
+test("A07 team saves data; each seller sees only their own products, orders, seller record and own details", async () => {
   const data = await import("@/app/api/v1/data/route");
   const up = (kind: string, id: string, clientId: string | null, d: unknown = { id }) => ({ kind, id, clientId, data: d });
   const save = await R(data.POST(req("/d", { cookie: manager, body: { upserts: [
     up("launch", "L1", "seller-1", { id: "L1", clientId: "seller-1", name: "Kaju Katli", approval: { state: "sent" } }), up("launch", "L2", "seller-2"),
     up("seller", "seller-1", "seller-1"), up("seller", "seller-2", "seller-2"),
-    up("setup", "seller-1", "seller-1", { fssaiNumber: "SECRET-FSSAI" }), up("manualorder", "H-1", "seller-1"), up("manualorder", "H-2", "seller-2"),
+    up("setup", "seller-1", "seller-1", { fssaiNumber: "MY-FSSAI" }), up("setup", "seller-2", "seller-2", { fssaiNumber: "OTHER-SELLER-FSSAI" }), up("manualorder", "H-1", "seller-1"), up("manualorder", "H-2", "seller-2"),
     up("playbook", "L1", "seller-1"), up("lead", "W-1", null), up("settings", "alertRules", null),
   ] } })));
   assert.equal(save.status, 200);
   const mine = await R<{ docs: { kind: string; id: string }[] }>(data.GET(req("/d", { cookie: seller })));
   const ids = mine.body.docs.map((d) => `${d.kind}:${d.id}`).sort();
-  assert.deepEqual(ids, ["launch:L1", "manualorder:H-1", "seller:seller-1"]);
-  assert.ok(!JSON.stringify(mine.body).includes("SECRET-FSSAI"));
+  assert.deepEqual(ids, ["launch:L1", "manualorder:H-1", "seller:seller-1", "setup:seller-1"]);
+  assert.ok(JSON.stringify(mine.body).includes("MY-FSSAI"), "seller sees own GST/FSSAI/phones on the Dashboard");
+  assert.ok(!JSON.stringify(mine.body).includes("OTHER-SELLER-FSSAI"), "never another seller's details");
   const team = await R<{ docs: unknown[] }>(data.GET(req("/d", { cookie: manager })));
-  assert.equal(team.body.docs.length, 10);
+  assert.equal(team.body.docs.length, 11);
 });
 
 test("A08 seller approves their own product in the app; cannot touch another seller's", async () => {

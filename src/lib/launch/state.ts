@@ -4,7 +4,8 @@ import { CLIENTS } from "@/lib/demo/catalog";
 import type { Client } from "@/lib/demo/types";
 import { LIVE } from "@/lib/live/mode";
 import { useStore } from "@/lib/store";
-import { CHANNELS } from "./channels";
+import { CH, CHANNELS } from "./channels";
+import { withEvent } from "./history";
 import type { AlertLog, ChannelId, LaunchProduct, ManualOrder, PublishJob, SellerSetup } from "./types";
 
 export const emptySetup = (): SellerSetup => ({ phone: "", telegramChatId: "", fssaiNumber: "", fssaiExpiry: "", gstin: "", pan: "", bankVerified: false, pickupPincode: "", accounts: {} });
@@ -20,12 +21,17 @@ export function deleteLaunch(id: string) {
   useStore.setState((s) => ({ launches: s.launches.filter((x) => x.id !== id) }));
 }
 export function setJob(id: string, job: PublishJob) {
-  patchLaunch(id, (p) => ({ ...p, jobs: { ...p.jobs, [job.channel]: job } }));
+  patchLaunch(id, (p) => {
+    const wasLive = p.jobs[job.channel]?.state === "live";
+    const nowLive = job.state === "live" && !wasLive;
+    return { ...p, jobs: { ...p.jobs, [job.channel]: job }, approval: nowLive ? withEvent(p.approval, { kind: "live", note: `${CH[job.channel]?.label ?? job.channel} is live`, by: job.by }) : p.approval };
+  });
 }
 /** A person did this channel by hand (API down, no API, or listed in the portal). Counts as live everywhere. */
 export function markByHand(id: string, channel: ChannelId, by: string, url = "", note = "") {
   patchLaunch(id, (p) => ({
     ...p, liveSince: p.liveSince ?? Date.now(),
+    approval: withEvent(p.approval, { kind: "live", by, note: `${CH[channel]?.label ?? channel} done by hand${note ? ` — ${note}` : ""}` }),
     jobs: { ...p.jobs, [channel]: { channel, state: "live", manual: true, by, url: url || undefined, message: `Done by hand by ${by}${note ? ` — ${note}` : ""}.`, ts: Date.now() } },
   }));
 }

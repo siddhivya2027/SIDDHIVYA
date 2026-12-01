@@ -3,7 +3,7 @@ import { CheckCircle2, Circle, Copy, ExternalLink, Hand, Rocket, Sun } from "luc
 import Link from "next/link";
 import * as React from "react";
 import { PageHeader } from "@/components/shared";
-import { copyText } from "@/components/launch/manual-keywords";
+import { copyWithGuide } from "@/components/shared/copy-guide";
 import { PhotoThumb } from "@/components/launch/bits";
 import { Badge, Button, Card, CardHeader, EmptyState, Input, Select } from "@/components/ui";
 import { fmtDateTime } from "@/lib/dates";
@@ -116,7 +116,7 @@ export default function ManualPage() {
                                 <div className="mt-2 rounded-lg border border-line bg-raised p-3">
                                   <pre className="max-h-48 overflow-auto text-[12px] whitespace-pre-wrap">{t.copy}</pre>
                                   <div className="mt-2 flex flex-wrap gap-2">
-                                    <Button size="sm" onClick={() => void copyText(t.copy ?? "")}><Copy />Copy</Button>
+                                    <Button size="sm" onClick={() => void copyWithGuide(t.copy ?? "", { where: t.where ?? t.title, steps: t.steps, link: t.link })}><Copy />Copy</Button>
                                     {t.link && <a href={t.link.href} target="_blank" rel="noreferrer" className="inline-flex h-7 items-center gap-1 rounded-md border border-line px-2.5 text-[12.5px] font-medium hover:bg-surface"><ExternalLink className="size-3.5" />{t.link.label}</a>}
                                   </div>
                                 </div>

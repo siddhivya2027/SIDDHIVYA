@@ -50,7 +50,9 @@ test("E06 profit after fees: payout below price, profit = payout − cost", () =
   assert.ok(f, "amazon has a fee calculator");
   assert.ok(f.payout < 320 && f.payout > 0, `payout ${f.payout}`);
   assert.ok(Math.abs(f.profit - (f.payout - p.cost)) < 1.01, `profit ${f.profit} vs payout ${f.payout} − cost ${p.cost}`);
-  assert.equal(profitOn(p, { channel: "instagram", price: 320 }), null, "no fees on social");
+  const ig = profitOn(p, { channel: "instagram", price: 320 })!;
+  assert.equal(ig.payout, 320, "no app fee on Instagram: the seller gets the full price");
+  assert.ok(Math.abs(ig.profit - (320 / 1.05 - p.cost)) < 0.02, `instagram keep ${ig.profit}`);
   assert.equal(profitOn(p, { channel: "amazon", price: 0 }), null, "no price → no profit");
 });
 

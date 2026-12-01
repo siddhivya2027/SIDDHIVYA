@@ -1,4 +1,5 @@
 "use client";
+import { withEvent } from "@/lib/launch/history";
 import { Check, MessageCircle, PencilLine } from "lucide-react";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -42,7 +43,7 @@ export default function ApprovePage() {
       setDone({ decision, receipt: j.receipt });
       // Same browser as the agency (e.g. a demo on one laptop): update the product straight away.
       if (hydrated && useStore.getState().launches.some((l) => l.id === sum.lid)) {
-        patchLaunch(sum.lid, (x) => ({ ...x, approval: { ...x.approval, state: decision, receipt: j.receipt, decidedAt: Date.now(), by: sum.seller, note: note || undefined } }));
+        patchLaunch(sum.lid, (x) => ({ ...x, approval: withEvent({ ...x.approval, state: decision, receipt: j.receipt, decidedAt: Date.now(), by: sum.seller, note: note || undefined }, { kind: decision, by: sum.seller, note: note || undefined, receipt: j.receipt }) }));
       }
     } catch (e) { setErr(e instanceof Error ? e.message : "Something went wrong."); } finally { setBusy(false); }
   };

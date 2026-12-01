@@ -90,7 +90,7 @@ export function PublishCard({ p }: { p: LaunchProduct }) {
             const j = p.jobs[l.channel];
             const env = status?.channels[l.channel];
             return (
-              <div key={l.channel} className="flex flex-wrap items-start gap-3 px-4 py-3">
+              <div key={l.channel} className={cn("flex flex-wrap items-start gap-3 px-4 py-3 transition-colors", j?.state === "live" || j?.state === "demo_live" ? "border-l-4 border-l-pos bg-pos-soft/70" : j?.state === "uploaded" || j?.state === "needs_upload" ? "border-l-4 border-l-warn bg-warn-soft/50" : j?.state === "failed" || j?.state === "needs_connection" ? "border-l-4 border-l-neg bg-neg-soft/40" : "")}>
                 <span className="mt-1 size-2.5 shrink-0 rounded-full" style={{ background: info.color }} />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold">{info.label}

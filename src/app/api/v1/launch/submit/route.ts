@@ -41,6 +41,7 @@ export async function POST(request: Request) {
     ...base, name: d.name, category: d.category as LaunchProduct["category"], size: d.size, price: d.price, mrp: d.mrp, stock: d.stock, ingredients: d.ingredients, story: d.story, shelfLifeDays: d.shelfLifeDays,
     photos: d.photos.map((ph, i) => ({ id: `${id}-p${i}`, ...ph })),
     submitted: { by: u.name, at: Date.now(), note: d.note },
+    approval: { state: "not_sent", history: [{ at: Date.now(), kind: "submitted", by: u.name, note: d.note || undefined }] },
   };
   const p1 = { ...p0, listings: writeListings(p0) };
   const p: LaunchProduct = { ...p1, faq: writeFaq(p1) };

@@ -62,7 +62,7 @@ test("S06 approval receipt code proves the decision came through the server", ()
   assert.equal(checkReceipt(t, "changes", r), false);
 });
 
-test("S07 sellers can never read setup (FSSAI/GST/phone), playbook, settings, leads or logs", () => {
-  for (const k of ["setup", "settings", "alertlog", "lead", "playbook", "optin", "visibility"]) assert.ok(!SELLER_READABLE.includes(k as never), k);
+test("S07 sellers can never read playbook, settings, leads or logs (own setup only — checked in A07)", () => {
+  for (const k of ["settings", "alertlog", "lead", "playbook", "optin", "visibility"]) assert.ok(!SELLER_READABLE.includes(k as never), k);
   for (const k of ["manualorder", "playbook"]) assert.ok(KINDS.includes(k as never), `${k} is stored`);
 });

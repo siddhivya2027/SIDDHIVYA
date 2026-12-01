@@ -8,6 +8,8 @@ import { marketplaceNames } from "@/lib/launch/engine";
 import { compressPhoto } from "@/lib/launch/media";
 import type { Photo } from "@/lib/launch/types";
 import { useStore } from "@/lib/store";
+import { SocialPostPanel } from "@/components/launch/social-post-panel";
+import { isFood } from "@/lib/launch/engine";
 
 const W = 1080, H = 1920;
 type Theme = "saffron" | "lotus" | "night";
@@ -78,7 +80,9 @@ function frame(ctx: CanvasRenderingContext2D, s: Spec, t: number) {
 
 function ReelMaker() {
   const params = useSearchParams();
-  const launch = useStore((s) => s.launches.find((l) => l.id === params.get("launch")));
+  const launches = useStore((s) => s.launches);
+  const [lid, setLid] = React.useState(params.get("launch") ?? "");
+  const launch = launches.find((l) => l.id === lid);
   const [photos, setPhotos] = React.useState<Photo[]>(launch?.photos ?? []);
   const [brand, setBrand] = React.useState(launch?.brand ?? "");
   const [name, setName] = React.useState(launch?.name ?? "");
@@ -92,7 +96,17 @@ function ReelMaker() {
   const [imgs, setImgs] = React.useState<HTMLImageElement[]>([]);
   const [playing, setPlaying] = React.useState(false);
   const [recording, setRecording] = React.useState(false);
-  const [video, setVideo] = React.useState<{ url: string; ext: string } | null>(null);
+  const [video, setVideo] = React.useState<{ url: string; ext: string; blob: Blob } | null>(null);
+  const pick = (id: string) => {
+    setLid(id);
+    const l = launches.find((x) => x.id === id);
+    if (!l) return;
+    setPhotos(l.photos); setBrand(l.brand); setName(l.name); setSize(l.size);
+    setPrice(l.price ? String(l.price) : ""); setMrp(l.mrp > l.price ? String(l.mrp) : "");
+    const w = marketplaceNames(l).slice(0, 3);
+    setCta(w.length ? `Order on ${w.join(" · ")}` : "Order now — link in bio");
+    setVideo(null);
+  };
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const file = React.useRef<HTMLInputElement>(null);
   const raf = React.useRef(0);
@@ -116,16 +130,24 @@ function ReelMaker() {
   const record = () => {
     const cv = canvas.current;
     if (!cv || typeof MediaRecorder === "undefined" || !("captureStream" in cv)) { toast("This browser cannot record video. Use Chrome or Edge on a computer.", "error"); return; }
-    const types = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+    const types = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
     const mime = types.find((m) => MediaRecorder.isTypeSupported(m)) ?? "";
     const stream = cv.captureStream(30);
-    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8_000_000 } : undefined);
+    // A silent sound track: Instagram and Facebook reels are more reliably accepted with audio present.
+    try {
+      const ac = new AudioContext(); const dest = ac.createMediaStreamDestination(); const g = ac.createGain(); g.gain.value = 0;
+      const osc = ac.createOscillator(); osc.connect(g).connect(dest); osc.start();
+      dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+      setTimeout(() => { osc.stop(); void ac.close(); }, (photos.length * per + 3) * 1000);
+    } catch { /* video only */ }
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6_000_000 } : undefined);
     const chunks: Blob[] = [];
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     rec.onstop = () => {
       const type = rec.mimeType || mime || "video/webm";
       if (video) URL.revokeObjectURL(video.url);
-      setVideo({ url: URL.createObjectURL(new Blob(chunks, { type })), ext: type.includes("mp4") ? "mp4" : "webm" });
+      const blob = new Blob(chunks, { type });
+      setVideo({ url: URL.createObjectURL(blob), ext: type.includes("mp4") ? "mp4" : "webm", blob });
       setRecording(false);
     };
     setRecording(true); setVideo(null);
@@ -151,6 +173,12 @@ function ReelMaker() {
             </>
           } />
           <div className="space-y-4 px-5 pb-5">
+            <Field label="Product (needed to post — uses that seller's Instagram / Facebook)">
+              <Select value={lid} onChange={(e) => pick(e.target.value)}>
+                <option value="">— Choose a product —</option>
+                {launches.map((l) => <option key={l.id} value={l.id}>{l.name || "Untitled"}{l.brand ? ` · ${l.brand}` : ""}</option>)}
+              </Select>
+            </Field>
             <div className="flex flex-wrap gap-2">
               {photos.map((p, i) => (
                 <figure key={p.id} className="relative"><img src={p.src} alt={`Photo ${i + 1}`} className="size-20 rounded-lg object-cover" /><Button size="icon" variant="danger" aria-label="Remove photo" className="absolute -top-2 -right-2 size-6" onClick={() => setPhotos((x) => x.filter((y) => y.id !== p.id))}><Trash2 /></Button></figure>
@@ -160,7 +188,7 @@ function ReelMaker() {
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Brand"><Input value={brand} onChange={(e) => setBrand(e.target.value)} /></Field>
               <Field label="Product name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
-              <Field label="Pack size"><Input value={size} onChange={(e) => setSize(e.target.value)} /></Field>
+              <Field label={launch && !isFood(launch) ? "Size" : "Pack size"}><Input value={size} onChange={(e) => setSize(e.target.value)} /></Field>
               <div className="grid grid-cols-2 gap-3"><Field label="Price (₹)"><Input value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))} /></Field><Field label="MRP (₹)"><Input value={mrp} onChange={(e) => setMrp(e.target.value.replace(/[^\d]/g, ""))} /></Field></div>
               <Field label="Last line (call to action)" className="sm:col-span-2"><Input value={cta} onChange={(e) => setCta(e.target.value)} /></Field>
               <Field label="Seconds per photo"><Select value={String(per)} onChange={(e) => setPer(Number(e.target.value))}>{[1.5, 2, 2.5, 3, 4].map((s) => <option key={s} value={s}>{s} s</option>)}</Select></Field>
@@ -181,6 +209,7 @@ function ReelMaker() {
               <a href={video.url} download={`${(name || "reel").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-reel.${video.ext}`} className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-accent text-[13px] font-medium text-accent-ink"><Download className="size-4" />Download {video.ext.toUpperCase()}</a>
             </div>
           )}
+          <SocialPostPanel p={launch} video={video} />
         </Card>
       </div>
     </>

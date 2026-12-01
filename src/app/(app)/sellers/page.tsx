@@ -1,7 +1,7 @@
 "use client";
 import { ClipboardCheck, Handshake, KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { SellerChecklist } from "@/components/live/seller-checklist";
-import { checklistStatus, doneCount, isFoodBusiness, SELLER_CHECKLIST } from "@/lib/launch/onboarding";
+import { sameNumber, checklistStatus, doneCount, isFoodBusiness, SELLER_CHECKLIST } from "@/lib/launch/onboarding";
 import { SITE } from "@/config/site";
 import Link from "next/link";
 import * as React from "react";
@@ -12,8 +12,8 @@ import type { Client } from "@/lib/demo/types";
 import { emptySetup, setSellerSetup, useSellers } from "@/lib/launch/state";
 import { newId, useStore } from "@/lib/store";
 
-type Draft = { id?: string; name: string; city: string; industry: string; contactName: string; email: string; phone: string };
-const empty: Draft = { name: "", city: "", industry: "", contactName: "", email: "", phone: "" };
+type Draft = { id?: string; name: string; city: string; industry: string; contactName: string; email: string; phone: string; socialPhone: string };
+const empty: Draft = { name: "", city: "", industry: "", contactName: "", email: "", phone: "", socialPhone: "" };
 
 export default function SellersPage() {
   const sellers = useSellers();
@@ -24,11 +24,12 @@ export default function SellersPage() {
   const [temp, setTemp] = React.useState<{ name: string; email: string; password: string; phone?: string } | null>(null);
   const save = () => {
     if (!draft || draft.name.trim().length < 2) { toast("Enter the seller's business name.", "error"); return; }
+    if (SITE.contact.phones.some((a) => sameNumber(a, draft.phone) || sameNumber(a, draft.socialPhone))) { toast("That is the agency number. The seller's own number must be used here.", "error"); return; }
     const id = draft.id ?? newId();
     const prev = sellers.find((c) => c.id === id);
     const c: Client = { id, name: draft.name.trim(), industry: draft.industry.trim(), city: draft.city.trim(), since: prev?.since ?? new Date().toISOString().slice(0, 10), status: prev?.status ?? "onboarding", contact: { name: draft.contactName.trim(), email: draft.email.trim().toLowerCase() }, team: prev?.team ?? [], hue: prev?.hue ?? Math.floor(Math.random() * 360), retainer: prev?.retainer ?? 0, demoData: false };
     useStore.setState((s) => ({ customClients: [c, ...s.customClients.filter((x) => x.id !== id)] }));
-    setSellerSetup(id, (x) => ({ ...x, phone: draft.phone.replace(/[^\d]/g, "") }));
+    setSellerSetup(id, (x) => ({ ...x, phone: draft.phone.replace(/[^\d]/g, ""), socialPhone: draft.socialPhone.replace(/[^\d]/g, "") }));
     setDraft(null);
   };
   const remove = (c: Client) => {
@@ -63,7 +64,7 @@ export default function SellersPage() {
                   {(() => { const cs = checklistStatus(st ?? emptySetup(), { email: c.contact.email, maxPhotos: Math.max(0, ...launches.filter((l) => l.clientId === c.id).map((l) => l.photos.length)), agencyPhones: SITE.contact.phones, isFood: isFoodBusiness(c.industry) }); const n = doneCount(cs); return <button type="button" onClick={() => setCheckFor(c.id)} className="inline-flex items-center gap-1"><Badge tone={n === SELLER_CHECKLIST.length ? "pos" : n >= 5 ? "warn" : "neg"}><ClipboardCheck className="size-3" />Checklist {n}/{SELLER_CHECKLIST.length}</Badge></button>; })()}
                   <Link href="/channels" className="text-[12.5px] font-medium text-accent">Set-up & keys</Link>
                   <Button size="sm" onClick={() => void makeLogin(c)}><KeyRound />Give login</Button>
-                  <Button size="icon" variant="ghost" aria-label="Edit seller" onClick={() => setDraft({ id: c.id, name: c.name, city: c.city, industry: c.industry, contactName: c.contact.name, email: c.contact.email, phone: st?.phone ?? "" })}><Pencil /></Button>
+                  <Button size="icon" variant="ghost" aria-label="Edit seller" onClick={() => setDraft({ id: c.id, name: c.name, city: c.city, industry: c.industry, contactName: c.contact.name, email: c.contact.email, phone: st?.phone ?? "", socialPhone: st?.socialPhone ?? "" })}><Pencil /></Button>
                   <Button size="icon" variant="ghost" aria-label="Remove seller" onClick={() => remove(c)}><Trash2 /></Button>
                 </li>
               );
@@ -80,6 +81,7 @@ export default function SellersPage() {
               <datalist id="seller-kinds">{["Silk sarees", "Clothing & fashion", "Jewellery", "Beauty & personal care", "Ayurveda & wellness", "Home & kitchen", "Handicrafts & gifts", "Electronics accessories", "Toys", "Books & stationery", "Indian sweets", "Snacks & namkeen", "Spices & masalas", "Pickles"].map((k) => <option key={k} value={k} />)}</datalist></Field>
             <Field label="Owner's name"><Input value={draft.contactName} onChange={(e) => setDraft({ ...draft, contactName: e.target.value })} /></Field>
             <Field label="Owner's WhatsApp (with 91)"><Input inputMode="tel" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} /></Field>
+            <Field label="Social media number (with 91)" hint="Number on the seller's Facebook / Instagram / WhatsApp Business. Leave empty if same as WhatsApp. Never the agency number."><Input inputMode="tel" value={draft.socialPhone} onChange={(e) => setDraft({ ...draft, socialPhone: e.target.value })} /></Field>
             <Field label="Owner's email (for their login)" className="sm:col-span-2"><Input type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></Field>
           </div>
         )}

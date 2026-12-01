@@ -20,7 +20,9 @@ export default function AlertsPage() {
   const setup = useStore((s) => s.sellerSetup);
   const sellers = useSellers();
   const clientId = useStore((s) => s.clientId);
-  const [seller, setSeller] = React.useState(clientId);
+  const [picked, setSeller] = React.useState(clientId);
+  // Live mode: the saved default may not be a real seller — fall back to the first one.
+  const seller = sellers.some((c) => c.id === picked) ? picked : sellers[0]?.id ?? "";
   const [name, setName] = React.useState("");
   const [phone, setPhone] = React.useState("");
   const [lid, setLid] = React.useState("");
@@ -39,6 +41,7 @@ export default function AlertsPage() {
     toast(st === "sent" ? "Test sent." : st === "pending_configuration" ? "Telegram is not set up yet — add TELEGRAM_BOT_TOKEN and a chat ID." : "Telegram could not send. Check the chat ID.", st === "sent" ? "ok" : "error");
   };
   const addBuyer = () => {
+    if (!seller) { toast("Pick the seller first.", "error"); return; }
     const ph = phone.replace(/[^\d]/g, "");
     if (ph.length < 10) { toast("Enter the number with country code, e.g. 919876543210.", "error"); return; }
     useStore.setState((s) => ({ optIns: [{ id: newId(), clientId: seller, name: name.trim(), phone: ph.length === 10 ? `91${ph}` : ph, addedAt: Date.now() }, ...s.optIns.filter((o) => !(o.clientId === seller && o.phone.endsWith(ph.slice(-10))))] }));
@@ -50,7 +53,7 @@ export default function AlertsPage() {
     try {
       const l = product.listings.find((x) => x.channel === "whatsapp");
       const res = await fetch("/api/v1/publish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
-        channel: "whatsapp", listing: { title: l?.title || product.name, bullets: [], description: offer, price: product.price || 1, stock: product.stock },
+        clientId: seller, channel: "whatsapp", listing: { title: l?.title || product.name, bullets: [], description: offer, price: product.price || 1, stock: product.stock },
         product: { name: product.name, brand: product.brand, sku: product.sku, size: product.size, mrp: product.mrp, weightGrams: product.weightGrams, amazonProductType: "", flipkartFsn: "" },
         recipients: buyers.map((b) => ({ name: b.name, phone: b.phone })),
       }) });
@@ -89,6 +92,9 @@ export default function AlertsPage() {
         <Card>
           <CardHeader title="WhatsApp offers" subtitle="Only to buyers who agreed to get messages. WhatsApp Status cannot be posted by any software." action={<Badge tone={waOn ? "pos" : "warn"}>{waOn ? "Cloud API connected" : "Cloud API not connected"}</Badge>} />
           <div className="space-y-4 px-5 pb-5 text-[13px]">
+            <Field label="Seller (whose buyers and products)" hint={sellers.length ? "Buyers and offers below belong to this seller." : "Add a seller first in Sellers."}>
+              <Select value={seller} onChange={(e) => { setSeller(e.target.value); setLid(""); }}>{sellers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
+            </Field>
             <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
               <Field label="Buyer name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
               <Field label="WhatsApp number"><Input inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="919876543210" /></Field>

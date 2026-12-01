@@ -10,7 +10,9 @@ import { CH } from "@/lib/launch/channels";
 import { adAmounts, profitOn } from "@/lib/launch/engine";
 import { thumbnail } from "@/lib/launch/media";
 import { patchLaunch, setSellerSetup, useSellers, useSetup } from "@/lib/launch/state";
+import { changesSince, priceSnapshot, withEvent } from "@/lib/launch/history";
 import type { LaunchProduct } from "@/lib/launch/types";
+import { ApprovalTimeline } from "@/components/launch/approval-timeline";
 import { useStore } from "@/lib/store";
 
 export function ApprovalCard({ p }: { p: LaunchProduct }) {
@@ -40,7 +42,8 @@ export function ApprovalCard({ p }: { p: LaunchProduct }) {
       const j = (await res.json()) as { token?: string; signed?: boolean; error?: string };
       if (!res.ok || !j.token) throw new Error(j.error || "Could not create the link.");
       const link = `${window.location.origin}/approve/${j.token}`;
-      patchLaunch(p.id, (x) => ({ ...x, approval: { state: "sent", token: j.token, link, signed: j.signed, sentAt: Date.now() } }));
+      const labels = Object.fromEntries(Object.entries(CH).map(([k, v]) => [k, v.label]));
+      patchLaunch(p.id, (x) => ({ ...x, approval: withEvent({ state: "sent", token: j.token, link, signed: j.signed, sentAt: Date.now(), history: x.approval.history }, { kind: "sent", by: session?.name ?? "Team", prices: priceSnapshot(x), changes: changesSince(x, labels) }) }));
       log("Sent product to seller for approval", `${p.name} → ${seller?.name ?? ""}`);
       toast("Approval link ready. Send it on WhatsApp.");
     } catch (e) {
@@ -55,13 +58,13 @@ export function ApprovalCard({ p }: { p: LaunchProduct }) {
       const res = await fetch("/api/v1/approvals/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: a.token, receipt: code, decision }) });
       const j = (await res.json()) as { ok: boolean; error?: string };
       if (!j.ok) { toast(j.error || "That code does not match. Check it with the seller.", "error"); return; }
-      patchLaunch(p.id, (x) => ({ ...x, approval: { ...x.approval, state: decision, receipt: code.toUpperCase(), decidedAt: Date.now(), by: seller?.name } }));
+      patchLaunch(p.id, (x) => ({ ...x, approval: withEvent({ ...x.approval, state: decision, receipt: code.toUpperCase(), decidedAt: Date.now(), by: seller?.name }, { kind: decision, by: `${seller?.name ?? "Seller"} (code confirmed by ${session?.name ?? "team"})`, receipt: code.toUpperCase() }) }));
       log(decision === "approved" ? "Seller approval confirmed by code" : "Seller asked for changes (code confirmed)", p.name);
       setCode("");
     } catch { toast("Could not check the code.", "error"); }
   };
   const byCall = () => {
-    patchLaunch(p.id, (x) => ({ ...x, approval: { ...x.approval, state: "approved", decidedAt: Date.now(), by: `${seller?.name ?? "Seller"} (by phone, noted by ${session?.name ?? "team"})`, note: "Approved on a phone call" } }));
+    patchLaunch(p.id, (x) => ({ ...x, approval: withEvent({ ...x.approval, state: "approved", decidedAt: Date.now(), by: `${seller?.name ?? "Seller"} (by phone, noted by ${session?.name ?? "team"})`, note: "Approved on a phone call" }, { kind: "approved", by: `${seller?.name ?? "Seller"} — on a phone call, noted by ${session?.name ?? "team"}`, note: "Approved on a phone call" }) }));
     log("Marked seller approval from a phone call", p.name);
   };
   const copy = async () => { try { await navigator.clipboard.writeText(a.link ?? ""); toast("Link copied."); } catch { toast("Copy failed.", "error"); } };
@@ -99,6 +102,7 @@ export function ApprovalCard({ p }: { p: LaunchProduct }) {
         {(a.state === "approved" || a.state === "changes") && (
           <p className="text-[13px] text-muted">{a.state === "approved" ? "Approved" : "Changes asked"} by {a.by ?? "seller"}{a.decidedAt ? ` · ${fmtDateTime(a.decidedAt)}` : ""}{a.receipt ? ` · code ${a.receipt}` : ""}{a.note ? ` · "${a.note}"` : ""}</p>
         )}
+        <ApprovalTimeline p={p} />
       </div>
     </Card>
   );

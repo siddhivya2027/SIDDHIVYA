@@ -90,7 +90,7 @@ export function salesHealth(p: Pick<LaunchProduct, "liveSince">, orders: { ts: n
 /* ---------- The manual playbook ---------- */
 export type TaskGroup = "Get found nearby" | "Talk to people directly" | "In the town (offline)" | "Marketplaces by hand" | "AI & Google by hand";
 export const GROUPS: TaskGroup[] = ["Get found nearby", "Talk to people directly", "In the town (offline)", "Marketplaces by hand", "AI & Google by hand"];
-export interface Task { id: string; group: TaskGroup; title: string; why: string; steps: string[]; copy?: string; link?: { label: string; href: string }; daily?: boolean }
+export interface Task { id: string; group: TaskGroup; title: string; why: string; steps: string[]; copy?: string; link?: { label: string; href: string }; daily?: boolean; /** Where the copied text is pasted — shown in the "Copied" popup. */ where?: string }
 export interface PlaybookCtx { sellerName: string; city: string; phone?: string; where: string[]; orderLink?: string }
 
 export function playbookTasks(p: LaunchProduct, ctx: PlaybookCtx): Task[] {
@@ -104,99 +104,99 @@ export function playbookTasks(p: LaunchProduct, ctx: PlaybookCtx): Task[] {
   const offer = p.mrp > p.price && p.price ? `${Math.round(((p.mrp - p.price) / p.mrp) * 100)}% off — ${price} (MRP ${rs(p.mrp)})` : price;
   const t: Task[] = [
     {
-      id: "gbp", group: "Get found nearby", title: "Google Business Profile: add the product and post", daily: false,
+      id: "gbp", where: "Google Business Profile → Add update (post)", group: "Get found nearby", title: "Google Business Profile: add the product and post", daily: false,
       why: `Most people in ${town} search on Google Maps first. A free business profile with this product shows up for "${k.local[0] ?? `${p.name} near me`}".`,
       steps: ["Open business.google.com with the seller's Gmail.", `Check the shop name, address in ${town}, phone and timings are right (verify if asked).`, "Products → Add product → photo, name, price, link.", "Add update (post) → paste the text below → add the post photo → Publish.", "Repeat the post once a week."],
       copy: `${product} (${p.size}) — fresh from ${ctx.sellerName}, ${town}.\n${offer}\nOrder on ${shops}.${link ? `\nOrder link: ${link}` : ""}`,
       link: { label: "Open Google Business", href: "https://business.google.com/" },
     },
     {
-      id: "reviews", group: "Get found nearby", title: "Ask 5 happy customers for a Google review", daily: false,
+      id: "reviews", where: "WhatsApp → each happy customer's chat", group: "Get found nearby", title: "Ask 5 happy customers for a Google review", daily: false,
       why: "Reviews decide who shows first on Maps. 5 real reviews in the first month make a big difference.",
       steps: ["Google Business → Ask for reviews → copy the review link.", "Send the message below to 5–10 regular customers on WhatsApp.", "Reply 'thank you' to every review within a day."],
       copy: `Namaste! Thank you for buying ${product} from ${ctx.sellerName}. If you liked it, please give us a quick Google review — it helps a small shop like ours a lot 🙏\n<paste your review link here>`,
     },
     {
-      id: "listings-free", group: "Get found nearby", title: "Free local listings: Justdial, IndiaMART, Facebook Page",
+      id: "listings-free", where: "Justdial / IndiaMART / Facebook Page → description box", group: "Get found nearby", title: "Free local listings: Justdial, IndiaMART, Facebook Page",
       why: "More places that mention the shop and town = more ways to be found, and AI engines read these too.",
       steps: ["Justdial → Free listing → same name, address, phone as Google.", "IndiaMART (for bulk/gift orders) → add the product with price.", "Facebook Page → About → add town, phone, WhatsApp button."],
       copy: `${ctx.sellerName}, ${town}. ${product} ${p.size}. ${offer}. ${call}`.trim(),
     },
     {
-      id: "wa-broadcast", group: "Talk to people directly", title: "WhatsApp broadcast to the seller's own contacts", daily: true,
+      id: "wa-broadcast", where: "WhatsApp Business → Broadcast list → message box", group: "Talk to people directly", title: "WhatsApp broadcast to the seller's own contacts", daily: true,
       why: "The seller's existing customers are the fastest first buyers — no ad money needed.",
       steps: ["WhatsApp Business → Broadcast lists → New list → add customers who saved the number.", "Send the message below with the post image.", "Only message people who know the shop; once or twice a week at most."],
       copy: `🙏 Namaste from ${ctx.sellerName}!\n${product} (${p.size}) is now available online — ${offer}.\nOrder on ${shops}${link ? ` or here: ${link}` : ""}.\nReply STOP if you don't want these messages.`,
     },
     {
-      id: "groups", group: "Talk to people directly", title: `Post in ${town} WhatsApp and Facebook groups`, daily: false,
+      id: "groups", where: "Your town's WhatsApp and Facebook groups → new post", group: "Talk to people directly", title: `Post in ${town} WhatsApp and Facebook groups`, daily: false,
       why: "Local groups (apartments, community, buy-sell) reach hundreds of nearby families for free.",
       steps: [`Find 5 active groups for ${town} (apartment, community, "${town} buy and sell").`, "Read each group's rules; post only where selling is allowed.", "Post the text and photo below; answer questions quickly."],
       copy: `Homemade-quality ${p.name} from ${ctx.sellerName}, ${town} 😋\n${p.size} — ${offer}\nAvailable on ${shops}.${call ? `\n${call}` : ""}`,
     },
     {
-      id: "insta-daily", group: "Talk to people directly", title: "Instagram / Facebook story or reel every day, with location", daily: true,
+      id: "insta-daily", where: "Instagram / Facebook → new Reel or Story → caption", group: "Talk to people directly", title: "Instagram / Facebook story or reel every day, with location", daily: true,
       why: `Location tags and local hashtags show the post to people in ${town}. Daily posting keeps the shop in their mind.`,
       steps: ["Film 10–15 seconds: making, packing, or a customer tasting.", `Add location sticker: ${town}.`, "Paste the caption and hashtags below.", "Use Reel maker in SIDDHIVYA if you need a quick video."],
       copy: `${product} ✨ ${offer}\nOrder on ${shops}.\n${k.hashtags}`,
     },
     {
-      id: "fb-marketplace", group: "Talk to people directly", title: "Facebook Marketplace listing in the town",
+      id: "fb-marketplace", where: "Facebook → Marketplace → Create new listing → Description", group: "Talk to people directly", title: "Facebook Marketplace listing in the town",
       why: "Marketplace is searched by local buyers and is free.",
       steps: ["Facebook → Marketplace → Create new listing → Item for sale.", "Photos, price, the text below, location: the shop's area.", "Renew the listing every 7 days."],
       copy: `${product} ${p.size}\n${offer}\nFresh stock from ${ctx.sellerName}, ${town}. Also on ${shops}.`,
     },
     {
-      id: "shops-tieup", group: "In the town (offline)", title: "Tie up with 3 nearby shops (bakery, kirana, temple stall)",
+      id: "shops-tieup", where: "WhatsApp to the shop owner (or read it out when you visit)", group: "In the town (offline)", title: "Tie up with 3 nearby shops (bakery, kirana, temple stall)",
       why: "Shops with walk-in customers can sell on commission; also a showcase for festival/gift orders.",
       steps: ["List 5 shops with good walk-in within 3 km.", "Visit with a sample box; show the price and the shop's margin.", "Leave 5–10 packs on sale-or-return; check every week."],
       copy: `Namaste, I am from ${ctx.sellerName}, ${town}. We make ${product} (${p.size}, MRP ${rs(p.mrp || p.price)}). We can give you a margin per pack and take back unsold stock. Can we keep a few packs at your counter?`,
     },
     {
-      id: "pamphlet", group: "In the town (offline)", title: "Print a small card with the order link / WhatsApp",
+      id: "pamphlet", where: "The printing shop's design (Canva → text box)", group: "In the town (offline)", title: "Print a small card with the order link / WhatsApp",
       why: "Every box that leaves the shop should bring the next order. A card in the box and at the counter does this.",
       steps: ["Print the text below on A6 cards (any print shop, ~Rs 1–2 each).", "Put one in every box and keep a stack at the counter.", "Add a QR of the order link (any free QR maker)."],
       copy: `${ctx.sellerName} — ${town}\n${product}\nNow order online: ${shops}${link ? `\n${link}` : ""}${call ? `\n${call}` : ""}\nFestival & gift orders welcome.`,
     },
     {
-      id: "amz-terms", group: "Marketplaces by hand", title: "Amazon: paste the search terms (backend keywords)",
+      id: "amz-terms", where: "Amazon Seller Central → Edit product → Keywords → Search terms", group: "Marketplaces by hand", title: "Amazon: paste the search terms (backend keywords)",
       why: "Amazon only shows a product for words it knows. This box adds local names and town words without changing the title.",
       steps: ["Seller Central → Inventory → Manage All Inventory → Edit the product.", "Keywords tab → Search terms → paste the line below (already under Amazon's 250-byte limit).", "Save. It can take up to 24 hours to work."],
       copy: k.amazonBackend,
       link: { label: "Open Seller Central", href: "https://sellercentral.amazon.in/" },
     },
     {
-      id: "amz-ads", group: "Marketplaces by hand", title: "Amazon / Flipkart ads with your own keywords (manual targeting)",
+      id: "amz-ads", where: "Amazon Ads → Sponsored Products → Manual targeting → Keywords", group: "Marketplaces by hand", title: "Amazon / Flipkart ads with your own keywords (manual targeting)",
       why: "If automatic ads waste money or don't show, manual keywords put the ad exactly on the searches you choose.",
       steps: ["Amazon Advertising → Sponsored Products → Manual targeting → Keyword targeting.", "Paste the keywords below (one per line) — start with Phrase match, bid Rs 3–5.", "Paste the negative keywords under Negative keyword targeting.", "After 7 days: pause keywords with clicks but no orders. Flipkart Ads: same list."],
       copy: `KEYWORDS:\n${k.adKeywords.join("\n")}\n\nNEGATIVE:\n${k.negative.join("\n")}`,
       link: { label: "Open Amazon Ads", href: "https://advertising.amazon.in/" },
     },
     {
-      id: "price-check", group: "Marketplaces by hand", title: "Check price and photos against 3 competitors",
+      id: "price-check", where: "Your notes / WhatsApp to the seller", group: "Marketplaces by hand", title: "Check price and photos against 3 competitors",
       why: "If similar products are cheaper or look better, buyers skip ours even when they see it.",
       steps: [`Search "${p.name} ${p.size}" on Amazon, Flipkart and Blinkit.`, "Note the 3 nearest sellers' price per 100 g and photo quality.", "If ours costs more, show why (fresh, pure ghee, local) in photo 2 — or try a smaller pack/combo.", "Write what you found in the note box."],
     },
     {
-      id: "offer", group: "Marketplaces by hand", title: "Run a short offer or festival combo",
+      id: "offer", where: "Amazon Coupons / Flipkart Promotions → description", group: "Marketplaces by hand", title: "Run a short offer or festival combo",
       why: "A clear time-limited reason to buy now gets the first orders and the first reviews.",
       steps: ["Amazon: Advertising → Coupons (5–10%). Flipkart: Promotions. Meesho: set a lower price for 7 days.", "Combine 2 products as a gift box for festivals (Sankranti, Diwali, Rakhi).", "Share the offer with the WhatsApp text below."],
       copy: `🎉 This week only: ${product} ${offer}. Perfect for gifting. Order on ${shops}${link ? `: ${link}` : ""}`,
     },
     {
-      id: "ai-check", group: "AI & Google by hand", title: "Ask ChatGPT, Gemini and Perplexity — note if the shop appears", daily: false,
+      id: "ai-check", where: "ChatGPT, Gemini, Perplexity and Google search box", group: "AI & Google by hand", title: "Ask ChatGPT, Gemini and Perplexity — note if the shop appears", daily: false,
       why: "This is how you check GEO / AIO by hand. If the shop isn't named, the steps below fix the reasons.",
       steps: ["Ask each question below in ChatGPT, Gemini, Perplexity and Google.", "On Search Everywhere → 'Are we being found?', record whether the shop was named.", "Check again every 2 weeks."],
       copy: k.aiQuestions.join("\n"),
     },
     {
-      id: "faq-publish", group: "AI & Google by hand", title: "Publish the FAQ and product story where Google and AI can read it",
+      id: "faq-publish", where: "Facebook Page post / Instagram caption / seller's website", group: "AI & Google by hand", title: "Publish the FAQ and product story where Google and AI can read it",
       why: "AI engines quote pages that answer questions clearly. Put the FAQ on the seller's Facebook Page, Instagram highlight and website.",
       steps: ["Search Everywhere → copy the FAQ and AI summary for this product.", "Facebook Page → post it; Instagram → a carousel + highlight 'FAQ'.", "If the seller has a website: paste the structured data and add llms.txt."],
       copy: p.faq.map((f) => `Q: ${f.q}\nA: ${f.a}`).join("\n\n") || "Press 'Write FAQ' on the product first.",
     },
     {
-      id: "local-words", group: "AI & Google by hand", title: "Use the local search words everywhere you write",
+      id: "local-words", where: "Every post, the Google Business description and product 'Local names'", group: "AI & Google by hand", title: "Use the local search words everywhere you write",
       why: "People search in their own words and language. Using these words in posts, Google profile and listings makes the shop match.",
       steps: ["Use 2–3 of these words in every post and in the Google Business description.", "Add any word customers actually say to 'Local names' on the product."],
       copy: [...k.local, ...k.localNames].join("\n") || "Add the town and local names on the product (Manual keywords).",

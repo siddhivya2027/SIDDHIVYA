@@ -134,11 +134,19 @@ export function writeListings(p: LaunchProduct, onChannels?: ChannelId[]): Chann
 /* ---------- Profit after each channel's fees ---------- */
 export function profitOn(p: LaunchProduct, l: Pick<ChannelListing, "channel" | "price">): FeeResult | null {
   const info = CH[l.channel];
-  if (!info.fees || !l.price) return null;
+  if (!l.price) return null;
+  if (!info.fees) return directSale(p, l.price);
   return calculate(FEE_CONFIGS[info.fees], {
     price: l.price, cost: p.cost, categoryId: feeCategoryFor(p.category, l.channel),
     weightGrams: p.weightGrams, zone: "national", productGstPct: p.gstPct,
   });
+}
+
+/** Facebook, Instagram, WhatsApp and Google orders come straight to the seller: no app fee. Keep = price without GST − cost. Courier is extra if the seller ships. */
+export function directSale(p: Pick<LaunchProduct, "cost" | "gstPct">, price: number): FeeResult {
+  const exGst = price / (1 + (p.gstPct || 0));
+  const profit = Math.round((exGst - (p.cost || 0)) * 100) / 100;
+  return { currency: "INR", lines: [], feesExGst: 0, gstOnFees: 0, totalDeductions: 0, withheld: 0, payout: price, profit, margin: price ? profit / price : null, commissionUsed: 0, zeroApplied: false };
 }
 
 /* ---------- Ready-to-sell checks ---------- */

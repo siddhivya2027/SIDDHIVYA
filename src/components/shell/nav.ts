@@ -24,6 +24,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/advertising", label: "Advertising Analytics", icon: BarChart3 },
     { href: "/studio", label: "Creative Studio", icon: Palette },
     { href: "/studio/reel", label: "Reel maker", icon: Clapperboard },
+    { href: "/boost", label: "Meta Ads — boost posts", icon: Megaphone },
   ] },
   { group: "Commerce", items: [
     { href: "/sales", label: "Sales Analytics", icon: LineChart },
