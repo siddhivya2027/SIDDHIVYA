@@ -9,7 +9,12 @@ export type ChannelKind = "marketplace" | "quick" | "social" | "search";
 /** How SIDDHIVYA delivers to a channel. "api" = sent directly when the keys are set; "sheet" = an upload file for the channel's own portal. */
 export type DeliveryMode = "api" | "sheet";
 
-export type FoodCategory = "sweets" | "snacks" | "pickles" | "spices" | "other_food" | "non_food";
+/** Type of product. Food types need FSSAI and a best-before date; the others don't. "non_food" = any other product. */
+export type ProductCategory =
+  | "sweets" | "snacks" | "pickles" | "spices" | "other_food"
+  | "fashion" | "jewellery" | "beauty" | "health" | "home" | "handicrafts" | "electronics" | "toys" | "sports" | "books" | "non_food";
+/** Older name, kept so saved products keep working. */
+export type FoodCategory = ProductCategory;
 
 export interface ChannelListing {
   channel: ChannelId;

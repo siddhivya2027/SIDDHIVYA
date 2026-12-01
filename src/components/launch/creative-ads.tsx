@@ -7,7 +7,7 @@ import { Button, Card, CardHeader, Field, Input } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
 import type { AdPlatform, Campaign } from "@/lib/demo/types";
 import { inr } from "@/lib/format";
-import { adAmounts, marketplaceNames } from "@/lib/launch/engine";
+import { adAmounts, CATEGORY_WORD, marketplaceNames } from "@/lib/launch/engine";
 import { download } from "@/lib/launch/files";
 import { drawBanner } from "@/lib/launch/media";
 import { patchLaunch } from "@/lib/launch/state";
@@ -66,7 +66,7 @@ export function AdsCard({ p }: { p: LaunchProduct }) {
       const c: Campaign = {
         id: newId(), clientId: p.clientId, platform: k, name: `${p.brand} ${p.name} — launch`, objective: "Sales", status: "draft",
         dailyBudget: perDay, destination: k === "flipkart_ads" ? "flipkart" : "amazon", startDate: todayISO(),
-        adsets: [{ id: newId(), name: "Launch buyers", audience: "Interested in sweets, gifting and festivals · 22–55 · India", ads: [{ id: newId(), name: `${p.name} post`, format: k === "meta" ? "Single image" : "Sponsored product" }] }],
+        adsets: [{ id: newId(), name: "Launch buyers", audience: `Interested in ${CATEGORY_WORD[p.category] ?? "shopping"}, gifting and festivals · 22–55 · India`, ads: [{ id: newId(), name: `${p.name} post`, format: k === "meta" ? "Single image" : "Sponsored product" }] }],
         productIds: [], custom: true,
       };
       saveCampaign(c, true); n++;

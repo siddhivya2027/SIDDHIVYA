@@ -169,8 +169,9 @@ export function IQChat() {
       )}
 
       <button type="button" onClick={() => (open ? setOpen(false) : openChat())} aria-expanded={open} aria-label={open ? "Close chat" : "Chat with Siddhi"}
-        className={cn("group flex h-14 items-center gap-2.5 btn-siddhi rounded-full pr-5 pl-2 text-accent-ink shadow-card transition-transform hover:scale-[1.03]", !open && "pulse-ring", open && "pr-2")}>
-        {open ? <span className="flex size-10 items-center justify-center"><X className="size-5" /></span> : <><IQAvatar size={40} /><span className="text-[14px] font-semibold">Ask Siddhi</span></>}
+        title={open ? "Close chat" : "Ask Siddhi"}
+        className={cn("group relative flex size-14 items-center justify-center btn-siddhi rounded-full text-accent-ink shadow-card transition-transform hover:scale-[1.06]", !open && "pulse-ring")}>
+        {open ? <X className="size-5" /> : <><IQAvatar size={44} /><span className="pointer-events-none absolute right-full mr-2 hidden rounded-full bg-ink px-3 py-1 text-[12px] font-medium whitespace-nowrap text-bg group-hover:block">Ask Siddhi</span></>}
       </button>
     </div>
   );

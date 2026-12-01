@@ -13,7 +13,7 @@ import { emptySetup, setSellerSetup, useSellers } from "@/lib/launch/state";
 import { newId, useStore } from "@/lib/store";
 
 type Draft = { id?: string; name: string; city: string; industry: string; contactName: string; email: string; phone: string };
-const empty: Draft = { name: "", city: "", industry: "Indian sweets", contactName: "", email: "", phone: "" };
+const empty: Draft = { name: "", city: "", industry: "", contactName: "", email: "", phone: "" };
 
 export default function SellersPage() {
   const sellers = useSellers();
@@ -47,7 +47,7 @@ export default function SellersPage() {
       <PageHeader title="Sellers" description="Every business the agency sells for. Each seller can get their own login to see their products, approve them, and see orders and money." actions={<Button variant="primary" onClick={() => setDraft({ ...empty })}><Plus />Add seller</Button>} />
       <Card>
         <CardHeader title={`${sellers.length} seller${sellers.length === 1 ? "" : "s"}`} />
-        {sellers.length === 0 ? <EmptyState icon={<Handshake />} title="No sellers yet" body="Add the first seller — for example the sweet shop near Vijayawada." action={<Button variant="primary" onClick={() => setDraft({ ...empty })}><Plus />Add seller</Button>} /> : (
+        {sellers.length === 0 ? <EmptyState icon={<Handshake />} title="No sellers yet" body="Add the first seller — a saree shop, a sweet shop, a beauty brand or a handicraft maker." action={<Button variant="primary" onClick={() => setDraft({ ...empty })}><Plus />Add seller</Button>} /> : (
           <ul className="divide-y divide-line">
             {sellers.map((c) => {
               const n = launches.filter((l) => l.clientId === c.id).length;
@@ -74,9 +74,10 @@ export default function SellersPage() {
       <Modal open={!!draft} onOpenChange={(o) => { if (!o) setDraft(null); }} title={draft?.id ? "Edit seller" : "Add seller"} footer={<><Button onClick={() => setDraft(null)}>Cancel</Button><Button variant="primary" onClick={save}>Save</Button></>}>
         {draft && (
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Business name" className="sm:col-span-2"><Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Sri Lakshmi Sweets" /></Field>
+            <Field label="Business name" className="sm:col-span-2"><Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Kanchi Silks" /></Field>
             <Field label="Town / city"><Input value={draft.city} onChange={(e) => setDraft({ ...draft, city: e.target.value })} placeholder="Vijayawada" /></Field>
-            <Field label="What they sell"><Input value={draft.industry} onChange={(e) => setDraft({ ...draft, industry: e.target.value })} /></Field>
+            <Field label="What they sell" hint={draft.industry ? (isFoodBusiness(draft.industry) ? "Food seller — FSSAI licence will be asked." : "Not food — no FSSAI needed.") : "Type or pick. Food sellers need FSSAI."}><Input list="seller-kinds" value={draft.industry} onChange={(e) => setDraft({ ...draft, industry: e.target.value })} placeholder="e.g. Silk sarees" />
+              <datalist id="seller-kinds">{["Silk sarees", "Clothing & fashion", "Jewellery", "Beauty & personal care", "Ayurveda & wellness", "Home & kitchen", "Handicrafts & gifts", "Electronics accessories", "Toys", "Books & stationery", "Indian sweets", "Snacks & namkeen", "Spices & masalas", "Pickles"].map((k) => <option key={k} value={k} />)}</datalist></Field>
             <Field label="Owner's name"><Input value={draft.contactName} onChange={(e) => setDraft({ ...draft, contactName: e.target.value })} /></Field>
             <Field label="Owner's WhatsApp (with 91)"><Input inputMode="tel" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} /></Field>
             <Field label="Owner's email (for their login)" className="sm:col-span-2"><Input type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></Field>

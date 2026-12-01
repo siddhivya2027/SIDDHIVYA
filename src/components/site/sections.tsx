@@ -5,9 +5,11 @@ import * as React from "react";
 import { cn } from "@/components/ui";
 import { realStats, SITE, waHref } from "@/config/site";
 import { ADD_ONS, planPrice, SELLER_PLANS, SHOW_PRICES } from "@/lib/site/pricing";
-import { FlipWords, HScroll, LotusField, Magnetic, Odometer, RiseWords, SpeedMarquee, Spotlight, Unfold, useScrollProgress } from "./motion";
+import { FlipWords, HScroll, LotusField, Magnetic, Odometer, RiseWords, SpeedMarquee, Spotlight } from "./motion";
 import { ECOMMERCE_CALCS, FEE_CONFIGS, QUICK_CALCS } from "@/lib/site/fees";
 import { calcHref } from "./fee-calculators";
+import { BrandMark } from "@/components/shell/sidebar";
+import { CardArt, PLACES, SERVICE_PLACES, type Scene } from "./art";
 import { SELLER_CHECKLIST, type CheckId } from "@/lib/launch/onboarding";
 import { Banknote, Camera as CameraIcon, IdCard, KeyRound, MapPin, ReceiptText, Smartphone, UtensilsCrossed } from "lucide-react";
 
@@ -53,12 +55,17 @@ export function Hero() {
           <RiseWords text="Grow your shop" className="block" />
           <span className="block"><RiseWords text="on" delay={300} className="font-normal text-muted" /><FlipWords words={CYCLE} /></span>
         </h1>
-        <p className="overlay-in mt-7 max-w-xl text-[17px] text-muted" style={{ animationDelay: "600ms" }}>{SITE.company} runs your marketplace shops for you — listings, ads, photos, videos and social media — and gives you your own dashboard to see every rupee it brings in.</p>
+        <p className="overlay-in mt-7 max-w-xl text-[17px] text-muted" style={{ animationDelay: "600ms" }}>{SITE.company} runs your marketplace shops for you — whatever you sell, from sarees to sweets — listings, ads, photos, videos and social media, and gives you your own dashboard to see every rupee it brings in.</p>
         <div className="overlay-in mt-9 flex flex-wrap items-center gap-4" style={{ animationDelay: "800ms" }}>
           <GlowButton href="#enquiry">Get a free growth plan<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" /></GlowButton>
           <Magnetic><a href="#services" className="inline-flex h-12 items-center gap-2 rounded-full border border-line-strong px-6 text-[14.5px] font-semibold text-ink backdrop-blur hover:border-ink">See what we do</a></Magnetic>
         </div>
-        <p className="mt-12 hidden text-[12.5px] text-faint sm:block"><span className="em-s text-[15px]">Tip:</span> move your mouse over the lotus</p>
+        <div className="overlay-in mt-10 max-w-2xl" style={{ animationDelay: "1000ms" }}>
+          <p className="text-[12.5px] font-semibold tracking-wide text-faint uppercase">For every kind of shop</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {SHOP_KINDS.map((k) => <li key={k} className="glass-chip rounded-full px-3 py-1.5 text-[12.5px] font-medium text-ink">{k}</li>)}
+          </ul>
+        </div>
       </div>
     </section>
   );
@@ -92,6 +99,7 @@ export function FactsBand() {
 }
 
 /* ---------- Two strips of channels that speed up and lean as you scroll ---------- */
+const SHOP_KINDS = ["Sarees & fashion", "Jewellery", "Beauty & personal care", "Home & kitchen", "Handicrafts & gifts", "Electronics accessories", "Toys & kids", "Sweets & snacks", "Spices & groceries", "Ayurveda & wellness"];
 const STRIPS = [
   ["Amazon", "Flipkart", "Myntra", "Meesho", "JioMart", "Ajio", "Nykaa", "Blinkit", "Zepto"],
   ["listings that sell", "ads that pay back", "reels that get seen", "reports in plain words", "Instagram", "Facebook", "WhatsApp", "Google"],
@@ -101,6 +109,7 @@ export function ChannelMarquee() {
 }
 
 /* ---------- Services: a pinned section — scrolling down slides the cards sideways ---------- */
+const SERVICE_SCENES: Scene[] = ["shop", "listing", "megaphone", "social", "camera", "search", "door", "report"];
 const SERVICE_CARDS = [
   { icon: Store, name: "Marketplace management", who: "Amazon · Flipkart · Myntra · Meesho", body: "We run your shops day to day — orders, stock, prices and offers." },
   { icon: ClipboardCheck, name: "Listings that sell", who: "Titles · images · A+", body: "Titles, bullet points, descriptions and images fixed to each marketplace's rules, so buyers find you." },
@@ -120,14 +129,18 @@ export function Services() {
         {SERVICE_CARDS.map((c, i) => (
           <div key={c.name} data-hcard className="hcard shrink-0">
             <Spotlight className="h-full rounded-3xl">
-              <a href="#enquiry" className="flex h-[340px] flex-col rounded-3xl border border-line bg-surface p-7">
-                <div className="flex items-start justify-between">
+              <a href="#enquiry" className="group/card relative flex h-[340px] flex-col overflow-hidden rounded-3xl border border-line bg-surface p-7">
+                <span className="pointer-events-none absolute inset-0 opacity-60" style={{ background: `radial-gradient(120% 80% at ${i % 2 ? "15%" : "85%"} 20%, hsl(${28 + i * 38} 90% 70% / 0.18), transparent 60%)` }} aria-hidden />
+                <CardArt scene={SERVICE_SCENES[i % SERVICE_SCENES.length]} place={SERVICE_PLACES[i % SERVICE_PLACES.length]} strength={0.95} className="transition-transform duration-500 group-hover/card:scale-105" />
+                <div className="relative z-[1] flex items-start justify-between">
                   <span className="flex size-14 items-center justify-center rounded-2xl text-accent-ink" style={{ background: `linear-gradient(135deg, hsl(${28 + i * 38} 90% 68%), hsl(${330 + i * 12} 75% 62%))` }}><c.icon className="size-6" /></span>
                   <span className="em-s text-[44px] leading-none">{String(i + 1).padStart(2, "0")}</span>
                 </div>
-                <p className="mt-auto text-[28px] leading-[1.05] font-bold tracking-[-0.03em]">{c.name}</p>
-                <p className="mt-2 text-[12.5px] font-semibold text-accent">{c.who}</p>
-                <p className="mt-3 text-[14px] text-muted">{c.body}</p>
+                <div className="relative z-[1] mt-auto -mx-7 -mb-7 bg-gradient-to-t from-[var(--surface)] via-[var(--surface)] to-transparent px-7 pt-10 pb-7">
+                  <p className="text-[28px] leading-[1.05] font-bold tracking-[-0.03em]">{c.name}</p>
+                  <p className="mt-2 text-[12.5px] font-semibold text-accent">{c.who}</p>
+                  <p className="mt-3 text-[14px] text-muted">{c.body}</p>
+                </div>
               </a>
             </Spotlight>
           </div>
@@ -146,21 +159,31 @@ const STRATEGY = [
   { icon: TrendingUp, title: "Measure & grow", body: "Your dashboard and monthly report show what worked and what's next." },
 ];
 export function Strategy() {
-  const line = useScrollProgress<HTMLDivElement>(0.8);
   return (
     <section className="relative overflow-hidden border-y border-line bg-surface/60">
       <div className="lotus-pattern pointer-events-none absolute inset-0 opacity-60" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <SectionHead center eyebrow="HOW WE WORK" title="Five steps," accent="one growing shop" body="Like preparing a field before sowing: each step makes the next one pay off." />
-        <div ref={line} className="relative mt-12">
-          <div className="absolute top-8 right-[10%] left-[10%] hidden h-px origin-left bg-gradient-to-r from-[var(--ai)] to-accent lg:block" style={{ transform: "scaleX(var(--p, 1))" }} aria-hidden />
-          <ol className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
-            {STRATEGY.map((s, i) => (
-              <Reveal key={s.title} delay={i * 90} className="text-center">
+        <div className="relative mt-14">
+          {/* Full line from step 1 to step 5 — always complete, with light flowing along it */}
+          <div className="absolute top-10 right-[10%] left-[10%] hidden h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-gradient-to-r from-ai/45 via-accent/45 to-accent/45 lg:block" aria-hidden>
+            <div className="step-flow absolute inset-y-0 w-1/4 rounded-full" />
+          </div>
+          <span className="step-runner absolute top-10 z-10 hidden size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_14px_4px_var(--accent)] lg:block" aria-hidden />
+          <ol className="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+            {STRATEGY.map((st, i) => (
+              <Reveal key={st.title} delay={i * 90} className="text-center">
                 <li className="list-none">
-                  <span className="gold-frame relative mx-auto flex size-16 items-center justify-center rounded-2xl border border-line bg-surface shadow-card"><s.icon className="size-6 text-accent" /><span className="tnum absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full bg-ai text-[11px] font-bold text-white">{i + 1}</span></span>
-                  <p className="mt-4 text-[15px] font-semibold">{s.title}</p>
-                  <p className="mt-1 text-[13px] text-muted">{s.body}</p>
+                  <span className="relative mx-auto flex size-20 items-center justify-center">
+                    <span className="orbit absolute inset-0 rounded-full border border-dashed border-accent/40" style={{ animationDuration: `${10 + i * 2}s`, animationDirection: i % 2 ? "reverse" : "normal" }} aria-hidden>
+                      <span className="absolute -top-1 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
+                      <span className="absolute -bottom-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-ai" />
+                    </span>
+                    <span className="gold-frame relative flex size-14 items-center justify-center rounded-full border border-line bg-surface shadow-card"><st.icon className="size-6 text-accent" /></span>
+                    <span className="tnum absolute -top-0.5 -right-0.5 flex size-6 items-center justify-center rounded-full bg-ai text-[11px] font-bold text-white">{i + 1}</span>
+                  </span>
+                  <p className="mt-4 text-[15px] font-semibold">{st.title}</p>
+                  <p className="mt-1 text-[13px] text-muted">{st.body}</p>
                 </li>
               </Reveal>
             ))}
@@ -223,39 +246,57 @@ const DASH = [
   { icon: ShieldCheck, title: "Your shop stays yours", body: "Accounts stay in your name. We are added as a user — never the owner." },
 ];
 function DashboardMock() {
-  const bars = [30, 42, 38, 55, 50, 64, 61, 78, 74, 92, 86, 98];
-  const sellers: [string, string, string][] = [["Kanchi Weaves", "Amazon · Flipkart", "+18%"], ["Thanjai Spices", "Amazon · Meesho", "+11%"], ["Kovai Home", "Flipkart · Myntra", "+7%"]];
+  const pts = [22, 30, 27, 38, 35, 46, 44, 55, 52, 66, 63, 74];
+  const W = 100, H = 40, max = 80;
+  const xy = pts.map((v, i) => [(i / (pts.length - 1)) * W, H - (v / max) * H] as const);
+  const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  const area = `${line} L${W} ${H} L0 ${H}Z`;
+  const split: [string, number, string][] = [["Amazon", 46, "var(--accent)"], ["Flipkart", 28, "var(--ai)"], ["Meesho", 16, "var(--g-light, #ffd59a)"], ["Quick apps", 10, "var(--pos)"]];
+  const sellers: [string, string, number][] = [["Kanchi Silks", "Amazon · Flipkart · Myntra", 82], ["Sri Lakshmi Sweets", "Amazon · Blinkit", 64], ["Kovai Home Decor", "Flipkart · Meesho", 47]];
   return (
-    <div className="overflow-hidden rounded-3xl border border-line-strong bg-surface shadow-card">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <p className="flex items-center gap-2 text-[13px] font-semibold"><span className="flex gap-1.5" aria-hidden><span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" /></span><span className="ml-2">{SITE.company} · Seller dashboard</span></p>
-        <span className="mono rounded-md bg-warn-soft px-1.5 py-0.5 text-[10.5px] font-medium text-warn">Illustration</span>
+    <div className="glass-card overflow-hidden rounded-3xl">
+      <div className="flex items-center justify-between border-b border-white/30 px-5 py-3">
+        <p className="flex items-center gap-2 text-[13px] font-semibold"><BrandMark size={20} /><span>{SITE.company} · Seller dashboard</span></p>
+        <span className="flex items-center gap-1.5 text-[11px] text-muted"><span className="relative flex size-2"><span className="absolute inset-0 animate-ping rounded-full bg-pos opacity-60" /><span className="relative size-2 rounded-full bg-pos" /></span>Sample data</span>
       </div>
-      <div className="grid gap-4 p-5 md:grid-cols-[1.5fr_1fr]">
-        <div>
+      <div className="grid gap-4 p-5 lg:grid-cols-[1.6fr_1fr]">
+        <div className="min-w-0 space-y-4">
           <div className="grid grid-cols-3 gap-3">
-            {[["Sales", 482000, "₹"], ["Orders", 1260, ""], ["Ad return", 5, "×"]].map(([l, v, u]) => (
-              <div key={l as string} className="rounded-2xl bg-raised p-3">
-                <p className="mono text-[10.5px] tracking-wider text-faint uppercase">{l}</p>
-                <Odometer value={v as number} prefix={u === "₹" ? "₹" : ""} suffix={u === "×" ? "×" : ""} className="mt-1 block text-[20px] font-bold tracking-tight" />
+            {([["Sales this month", "₹4.8L", "+18%"], ["Orders", "1,260", "+9%"], ["Ad return", "5.1×", "+0.6"]] as const).map(([l, v, d]) => (
+              <div key={l} className="rounded-2xl bg-surface/70 p-3 backdrop-blur">
+                <p className="text-[11px] text-faint">{l}</p>
+                <p className="mt-0.5 text-[20px] font-bold tracking-tight">{v}</p>
+                <p className="text-[11px] font-semibold text-pos">{d}</p>
               </div>
             ))}
           </div>
-          <p className="mono mt-4 text-[11px] text-faint">Sales, last 12 weeks · all sellers</p>
-          <div className="mt-2 flex h-36 items-end gap-1.5" aria-hidden>
-            {bars.map((h, i) => <div key={i} className="bar-grow flex-1 rounded-t-md bg-gradient-to-t from-[var(--ai)] via-accent to-[var(--g-light)]" style={{ height: `${h}%`, animationDelay: `${i * 60}ms` }} />)}
+          <div className="rounded-2xl bg-surface/70 p-4 backdrop-blur">
+            <div className="flex items-center justify-between"><p className="text-[12.5px] font-semibold">Sales, last 12 weeks</p><p className="text-[11px] text-faint">all apps</p></div>
+            <svg viewBox={`0 -2 ${W} ${H + 4}`} preserveAspectRatio="none" className="mt-2 h-36 w-full" aria-hidden>
+              <defs><linearGradient id="dash-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--accent)" stopOpacity=".45" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></linearGradient></defs>
+              {[10, 20, 30].map((y) => <line key={y} x1="0" x2={W} y1={y} y2={y} stroke="var(--line)" strokeWidth=".3" />)}
+              <path d={area} fill="url(#dash-area)" className="fade-in-slow" />
+              <path d={line} fill="none" stroke="var(--accent)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" className="draw-once" pathLength={1} />
+              <circle cx={xy[xy.length - 1][0]} cy={xy[xy.length - 1][1]} r="1.6" fill="var(--accent)" className="pulse-dot" />
+            </svg>
           </div>
         </div>
-        <ul className="space-y-2" aria-label="Sample sellers">
-          {sellers.map(([n, m, g]) => (
-            <li key={n} className="flex items-center justify-between rounded-2xl bg-raised px-3 py-2.5 text-[12.5px]">
-              <span><span className="block font-semibold">{n}</span><span className="block text-[11px] text-faint">{m}</span></span>
-              <span className="tnum rounded-full bg-pos-soft px-2 py-0.5 text-[11.5px] font-semibold text-pos">{g}</span>
-            </li>
-          ))}
-          <li className="flex items-center gap-2 rounded-2xl border border-dashed border-line-strong px-3 py-2.5 text-[12px] text-muted"><Send className="size-3.5 text-ai" />Reel posted to Instagram · waiting for likes</li>
-          <li className="flex items-center gap-2 rounded-2xl border border-dashed border-line-strong px-3 py-2.5 text-[12px] text-muted"><Bell className="size-3.5 text-accent" />Low stock: 6 left of Silk Saree – Maroon</li>
-        </ul>
+        <div className="min-w-0 space-y-3">
+          <div className="rounded-2xl bg-surface/70 p-4 backdrop-blur">
+            <p className="text-[12.5px] font-semibold">Where sales come from</p>
+            <div className="mt-2 flex h-2.5 overflow-hidden rounded-full">{split.map(([n, v, c]) => <span key={n} style={{ width: `${v}%`, background: c }} />)}</div>
+            <ul className="mt-2 grid grid-cols-2 gap-1 text-[11.5px] text-muted">{split.map(([n, v, c]) => <li key={n} className="flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: c }} />{n} <b className="ml-auto text-ink">{v}%</b></li>)}</ul>
+          </div>
+          <ul className="space-y-2" aria-label="Sample sellers">
+            {sellers.map(([n, m, p]) => (
+              <li key={n} className="rounded-2xl bg-surface/70 px-3 py-2.5 text-[12.5px] backdrop-blur">
+                <div className="flex items-center justify-between"><span className="font-semibold">{n}</span><span className="text-[11px] text-faint">{m}</span></div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-gradient-to-r from-[var(--ai)] to-accent" style={{ width: `${p}%` }} /></div>
+              </li>
+            ))}
+          </ul>
+          <p className="flex items-center gap-2 rounded-2xl bg-warn-soft px-3 py-2 text-[12px] text-warn"><Bell className="size-3.5" />Low stock: 6 left of Maroon silk saree</p>
+        </div>
       </div>
     </div>
   );
@@ -268,7 +309,7 @@ export function SellerDashboard() {
           <SectionHead id="platform" eyebrow="Your seller dashboard" title="See exactly what" accent="we do for you." body={`Every ${SITE.company} seller gets their own login. No waiting for updates — open the dashboard any time.`} />
           <Link href="/login" className="inline-flex h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-[14px] font-semibold transition-transform hover:-translate-y-0.5 hover:border-ink">Open the preview<ArrowUpRight className="size-4" /></Link>
         </div>
-        <Unfold className="mt-12"><DashboardMock /></Unfold>
+        <Reveal className="mt-12"><DashboardMock /></Reveal>
         <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {DASH.map((d, i) => (
             <Reveal key={d.title} delay={i * 50}>
@@ -369,29 +410,39 @@ export function SocialSection() {
           <GlowButton href="#enquiry" className="mt-7">Get a free strategy call<ArrowRight className="size-4" /></GlowButton>
         </Reveal>
       </div>
-      <Reveal className="relative mx-auto aspect-square w-full max-w-[420px]">
-        <div className="absolute inset-[12%] rounded-full bg-[radial-gradient(circle,rgb(224_96_154/0.22),transparent_70%)]" aria-hidden />
-        <div className="absolute inset-[4%] rounded-full border border-dashed border-line-strong" aria-hidden />
-        <div className="absolute top-1/2 left-1/2 flex h-[46%] w-[26%] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[18px] border-4 border-accent/70 bg-surface p-1.5 shadow-card" aria-hidden>
-          <div className="mx-auto h-1 w-6 rounded-full bg-line-strong" />
-          <div className="mt-2 h-1/3 rounded-md bg-gradient-to-br from-[var(--g-light)] via-accent to-[var(--ai)]" />
-          <div className="mt-1.5 h-1.5 w-3/4 rounded bg-line-strong" /><div className="mt-1 h-1.5 w-1/2 rounded bg-line" />
-          <div className="mt-auto flex justify-around pb-1"><span className="size-2 rounded-full bg-ai" /><span className="size-2 rounded-full bg-accent" /><span className="size-2 rounded-full bg-pos" /></div>
+      <Reveal className="relative mx-auto aspect-square w-full max-w-[440px]">
+        <div className="conic-glow absolute inset-[16%] rounded-full blur-2xl" aria-hidden />
+        <div className="absolute inset-[3%] rounded-full border border-dashed border-line-strong" aria-hidden />
+        <div className="absolute inset-[20%] rounded-full border border-line" aria-hidden />
+        {/* Glass phone */}
+        <div className="glass-phone absolute top-1/2 left-1/2 flex h-[54%] w-[31%] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[26px] p-2" aria-hidden>
+          <div className="mx-auto mt-0.5 h-1.5 w-8 rounded-full bg-white/60" />
+          <div className="mt-2 flex items-center gap-1.5 px-1"><BrandMark size={14} /><span className="h-1.5 w-10 rounded-full bg-white/70" /></div>
+          <div className="relative mt-2 flex-1 overflow-hidden rounded-xl bg-gradient-to-br from-[var(--g-light)] via-accent to-[var(--ai)]">
+            <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgb(255_255_255/0.55),transparent_45%)]" />
+            <span className="heart-pop absolute right-2 bottom-2 text-[14px]">❤</span>
+          </div>
+          <div className="mt-2 space-y-1 px-1"><span className="block h-1.5 w-4/5 rounded-full bg-white/70" /><span className="block h-1.5 w-1/2 rounded-full bg-white/50" /></div>
+          <div className="mt-2 flex justify-around pb-0.5"><span className="size-2 rounded-full bg-white/80" /><span className="size-2 rounded-full bg-white/60" /><span className="size-2 rounded-full bg-white/40" /></div>
         </div>
-        <div className="orbit absolute inset-0" aria-label="Platforms we post to">
-          {PLATFORMS.map((p, i) => {
-            const a = (i / PLATFORMS.length) * Math.PI * 2;
-            return (
-              <div key={p.name} className="absolute" style={{ left: `${50 + 46 * Math.cos(a)}%`, top: `${50 + 46 * Math.sin(a)}%`, transform: "translate(-50%,-50%)" }}>
-                <div className="orbit-counter">
-                  <span className="flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[12px] font-semibold shadow-card">
-                    <span className="size-2.5 rounded-full" style={{ background: p.mono ? "var(--ink)" : `hsl(${p.hue} 75% 50%)` }} />{p.name}
-                  </span>
+        {/* Two rings of platforms turning opposite ways */}
+        {[PLATFORMS.slice(0, 3), PLATFORMS.slice(3)].map((ring, r) => (
+          <div key={r} className="orbit absolute inset-0" style={{ animationDuration: r ? "34s" : "24s", animationDirection: r ? "reverse" : "normal" }} aria-label={r ? undefined : "Platforms we post to"}>
+            {ring.map((p, i) => {
+              const a = (i / ring.length) * Math.PI * 2 + (r ? Math.PI / 3 : 0);
+              const rad = r ? 47 : 31;
+              return (
+                <div key={p.name} className="absolute" style={{ left: `${50 + rad * Math.cos(a)}%`, top: `${50 + rad * Math.sin(a)}%`, transform: "translate(-50%,-50%)" }}>
+                  <div className="orbit-counter" style={{ animationDuration: r ? "34s" : "24s", animationDirection: r ? "normal" : "reverse" }}>
+                    <span className="glass-chip flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold">
+                      <span className="size-2.5 rounded-full shadow-[0_0_8px_currentColor]" style={{ background: p.mono ? "var(--ink)" : `hsl(${p.hue} 75% 50%)`, color: p.mono ? "var(--ink)" : `hsl(${p.hue} 75% 50%)` }} />{p.name}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        ))}
       </Reveal>
     </section>
   );
@@ -419,6 +470,7 @@ export function CtaBand() {
 const CHECK_ICON: Record<CheckId, React.ComponentType<{ className?: string }>> = {
   gst: ReceiptText, pan: IdCard, bank: Banknote, fssai: UtensilsCrossed, own_contact: Smartphone, address: MapPin, photos: CameraIcon, team_access: KeyRound,
 };
+const CHECK_SCENE: Record<CheckId, Scene> = { gst: "receipt", pan: "idcard", bank: "bank", fssai: "food", own_contact: "phone", address: "pin", photos: "photos", team_access: "key" };
 export function SellerChecklistSection() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
@@ -428,11 +480,14 @@ export function SellerChecklistSection() {
           const Icon = CHECK_ICON[c.id];
           return (
             <Reveal key={c.id} delay={i * 50}>
-              <Spotlight className="h-full rounded-3xl"><div className="flex h-full flex-col rounded-3xl border border-line bg-surface/70 p-5">
-                <div className="flex items-center justify-between"><span className="flex size-11 items-center justify-center rounded-2xl bg-ai-soft text-ai"><Icon className="size-5" /></span><span className="em-s text-[28px] leading-none">{String(i + 1).padStart(2, "0")}</span></div>
-                <p className="mt-4 text-[15px] font-semibold">{c.title}</p>
-                <p className="mt-1 text-[12.5px] font-medium text-accent">{c.short}</p>
-                <p className="mt-2 text-[13px] text-muted">{c.why}</p>
+              <Spotlight className="h-full rounded-3xl"><div className="group/card relative flex h-full min-h-[300px] flex-col overflow-hidden rounded-3xl border border-line bg-surface/80 p-5">
+                <CardArt scene={CHECK_SCENE[c.id]} place={PLACES[i % PLACES.length]} strength={0.5} className="transition-transform duration-500 group-hover/card:scale-105" />
+                <div className="relative z-[1] flex items-center justify-between"><span className="flex size-11 items-center justify-center rounded-2xl bg-ai-soft text-ai"><Icon className="size-5" /></span><span className="em-s text-[28px] leading-none">{String(i + 1).padStart(2, "0")}</span></div>
+                <div className="relative z-[1] mt-auto pt-16">
+                  <p className="text-[15px] font-semibold">{c.title}</p>
+                  <p className="mt-1 text-[12.5px] font-medium text-accent">{c.short}</p>
+                  <p className="mt-2 rounded-xl bg-surface/75 text-[13px] text-muted backdrop-blur-[2px]">{c.why}</p>
+                </div>
               </div></Spotlight>
             </Reveal>
           );

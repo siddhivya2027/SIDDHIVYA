@@ -13,14 +13,43 @@ import { CALC_GROUPS, calcHref } from "./fee-calculators";
 import { useScrolled } from "./use-browser";
 
 const SOCIAL_LABEL: Record<string, string> = { facebook: "Facebook", instagram: "Instagram", linkedin: "LinkedIn", youtube: "YouTube", x: "X" };
-const NAV = [["#listing-check", "Free listing check"], ["#checklist", "What you need"], ["#platform", "Seller dashboard"], ["#pricing", "Plans"], ["#contact", "Contact"]] as const;
+const NAV = [["#listing-check", "Listing check"], ["#checklist", "What you need"], ["#platform", "Dashboard"], ["#pricing", "Plans"], ["#contact", "Contact"]] as const;
 
-function CalculatorsMenu() {
-  const [group, setGroup] = React.useState(0);
+/** One dropdown at a time: opens on hover or click, closes on leaving, Escape or clicking a link. */
+type MenuId = "services" | "calcs" | null;
+function useMenu() {
+  const [open, setOpen] = React.useState<MenuId>(null);
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const show = (m: MenuId) => { if (timer.current) clearTimeout(timer.current); setOpen(m); };
+  const hide = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(null), 140); };
+  React.useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null); };
+    const click = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest("[data-menu]")) setOpen(null); };
+    window.addEventListener("keydown", key); window.addEventListener("click", click);
+    return () => { window.removeEventListener("keydown", key); window.removeEventListener("click", click); };
+  }, []);
+  return { open, show, hide, close: () => setOpen(null), toggle: (m: MenuId) => setOpen((o) => (o === m ? null : m)) };
+}
+type Menu = ReturnType<typeof useMenu>;
+
+function MenuButton({ id, label, menu }: { id: Exclude<MenuId, null>; label: string; menu: Menu }) {
+  const on = menu.open === id;
   return (
-    <div className="group/menu relative">
-      <button type="button" className="flex h-15 items-center gap-1 text-[13.5px] font-medium text-muted hover:text-ink group-focus-within/menu:text-ink" aria-haspopup="true">Calculators<ChevronDown className="size-3.5 transition-transform group-hover/menu:rotate-180" /></button>
-      <div className="invisible absolute top-full left-0 z-50 flex translate-y-1 overflow-hidden rounded-xl border border-line bg-surface opacity-0 shadow-card transition-all group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100">
+    <button type="button" onClick={() => menu.toggle(id)} aria-haspopup="true" aria-expanded={on}
+      className={cn("flex h-15 items-center gap-1 text-[13.5px] font-medium whitespace-nowrap", on ? "text-ink" : "text-muted hover:text-ink")}>
+      {label}<ChevronDown className={cn("size-3.5 transition-transform", on && "rotate-180")} />
+    </button>
+  );
+}
+const panel = (on: boolean) => cn("absolute top-full left-0 z-50 rounded-xl border border-line bg-surface shadow-card transition-all", on ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible translate-y-1 opacity-0");
+
+function CalculatorsMenu({ menu }: { menu: Menu }) {
+  const [group, setGroup] = React.useState(0);
+  const on = menu.open === "calcs";
+  return (
+    <div data-menu className="relative" onMouseEnter={() => menu.show("calcs")} onMouseLeave={menu.hide}>
+      <MenuButton id="calcs" label="Calculators" menu={menu} />
+      <div className={cn(panel(on), "flex overflow-hidden")}>
         <ul className="w-56 border-r border-line bg-raised/50 p-1.5">
           {CALC_GROUPS.map((g, i) => (
             <li key={g.label}>
@@ -33,7 +62,7 @@ function CalculatorsMenu() {
         </ul>
         <ul className="w-56 p-1.5">
           {CALC_GROUPS[group].ids.map((id) => (
-            <li key={id}><a href={calcHref(id)} className="block rounded-md px-3 py-2.5 text-[13.5px] hover:bg-accent hover:text-accent-ink focus:bg-accent focus:text-accent-ink focus:outline-none">{FEE_CONFIGS[id].name} fee calculator</a></li>
+            <li key={id}><a href={calcHref(id)} onClick={menu.close} className="block rounded-md px-3 py-2.5 text-[13.5px] hover:bg-accent hover:text-accent-ink focus:bg-accent focus:text-accent-ink focus:outline-none">{FEE_CONFIGS[id].name} fee calculator</a></li>
           ))}
         </ul>
       </div>
@@ -41,36 +70,47 @@ function CalculatorsMenu() {
   );
 }
 
-function ServicesMenu() {
+function ServicesMenu({ menu }: { menu: Menu }) {
+  const on = menu.open === "services";
   return (
-    <div className="group/menu relative">
-      <button type="button" className="flex h-15 items-center gap-1 text-[13.5px] font-medium text-muted hover:text-ink" aria-haspopup="true">Services<ChevronDown className="size-3.5 transition-transform group-hover/menu:rotate-180" /></button>
-      <div className="invisible absolute top-full left-0 z-50 w-72 translate-y-1 rounded-xl border border-line bg-surface p-1.5 opacity-0 shadow-card transition-all group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100">
-        {SERVICES.filter((s) => s !== "Something else").map((s) => <a key={s} href="#services" className="block rounded-md px-3 py-2 text-[13.5px] hover:bg-raised">{s}</a>)}
+    <div data-menu className="relative" onMouseEnter={() => menu.show("services")} onMouseLeave={menu.hide}>
+      <MenuButton id="services" label="Services" menu={menu} />
+      <div className={cn(panel(on), "w-72 p-1.5")}>
+        {SERVICES.filter((s) => s !== "Something else").map((s) => <a key={s} href="#services" onClick={menu.close} className="block rounded-md px-3 py-2 text-[13.5px] hover:bg-raised">{s}</a>)}
       </div>
     </div>
   );
 }
 
+/** "Seller login" with a slowly moving rainbow ring, so sellers find it at once. */
+export function RainbowLogin({ className }: { className?: string }) {
+  return (
+    <Link href="/login" className={cn("rainbow-ring relative h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold whitespace-nowrap", className)}>
+      <span className="rainbow-text">Seller login</span>
+    </Link>
+  );
+}
+
 export function SiteHeader() {
   const [open, setOpen] = React.useState(false);
+  const menu = useMenu();
   const scrolled = useScrolled();
   return (
     <header className={cn("sticky top-0 z-40 transition-colors", scrolled ? "border-b border-line bg-bg/85 backdrop-blur-md" : "bg-transparent")}>
-      <div className="mx-auto flex h-15 max-w-6xl items-center gap-5 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2" aria-label={`${SITE.company} home`}>
+      <div className="mx-auto flex h-15 max-w-7xl items-center gap-4 px-4 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={`${SITE.company} home`}>
           <BrandMark size={30} />
           <span className="leading-none"><span className="font-royal block text-[20px] tracking-[0.14em] text-gradient">{SITE.company}</span><span className="block text-[10.5px] tracking-wide text-faint">Marketplace growth agency</span></span>
         </Link>
-        <nav className="ml-3 hidden items-center gap-5 lg:flex" aria-label="Site">
-          <ServicesMenu />
-          <CalculatorsMenu />
-          {NAV.map(([href, label]) => <a key={href} href={href} className="text-[13.5px] font-medium text-muted hover:text-ink">{label}</a>)}
+        <nav className="ml-2 hidden items-center gap-4 lg:flex xl:gap-5" aria-label="Site">
+          <ServicesMenu menu={menu} />
+          <CalculatorsMenu menu={menu} />
+          {NAV.map(([href, label], i) => <a key={href} href={href} className={cn("text-[13.5px] font-medium whitespace-nowrap text-muted hover:text-ink", i >= 3 && "hidden xl:inline")}>{label}</a>)}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
           <ThemeToggle />
-          <Link href="/login" className="hidden h-9 items-center rounded-md px-3 text-[13px] font-medium text-muted hover:bg-raised hover:text-ink md:inline-flex">Seller login</Link>
-          <a href="#enquiry" className="btn-siddhi shimmer pulse-ring hidden h-9 items-center rounded-full px-4 text-[13px] font-semibold text-accent-ink hover:brightness-110 sm:inline-flex">Free growth plan</a>
+          <RainbowLogin className="hidden items-center md:inline-flex" />
+          <a href="#enquiry" className="btn-siddhi shimmer hidden h-9 items-center rounded-full px-4 text-[13px] font-semibold whitespace-nowrap text-accent-ink hover:brightness-110 sm:inline-flex">Free growth plan</a>
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</Button>
         </div>
       </div>
@@ -83,7 +123,7 @@ export function SiteHeader() {
               <ul className="pb-2 pl-3">{g.ids.map((id) => <li key={id}><a href={calcHref(id)} className="block px-2 py-1.5 text-[14px] text-muted">{FEE_CONFIGS[id].name}</a></li>)}</ul></details>
           ))}
           {NAV.map(([href, label]) => <a key={href} href={href} className="block rounded-md px-2 py-2.5 text-[15px] font-medium">{label}</a>)}
-          <Link href="/login" className="block rounded-md px-2 py-2.5 text-[15px] font-medium">Seller login</Link>
+          <RainbowLogin className="my-1 inline-flex w-fit" />
           <a href="#enquiry" className="mt-2 block rounded-md bg-accent px-2 py-2.5 text-center text-[15px] font-semibold text-accent-ink">Free growth plan</a>
         </nav>
       )}

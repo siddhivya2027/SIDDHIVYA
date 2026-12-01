@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, LockKeyhole } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { BrandMark } from "@/components/shell/sidebar";
@@ -17,7 +17,7 @@ export function LiveLogin() {
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState("");
   const [forgot, setForgot] = React.useState(false);
-  React.useEffect(() => { void fetchMe().then((m) => { if (m.user) router.replace("/launch"); else setMe(m); }); }, [router]);
+  React.useEffect(() => { void fetchMe().then((m) => { if (m.user) router.replace("/dashboard"); else setMe(m); }); }, [router]);
   const setup = !!me?.setupNeeded;
   const go = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,7 +26,7 @@ export function LiveLogin() {
       const r = await fetch(setup ? "/api/auth/setup" : "/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(setup ? { name, email, password } : { email, password }) });
       const j = (await r.json()) as { ok?: boolean; error?: string };
       if (!r.ok) throw new Error(j.error || "Could not sign in.");
-      window.location.href = "/launch";
+      window.location.href = "/dashboard";
     } catch (x) { setErr(x instanceof Error ? x.message : "Could not sign in."); } finally { setBusy(false); }
   };
   return (
@@ -42,7 +42,7 @@ export function LiveLogin() {
             <div className="mt-5 space-y-3">
               {setup && <Field label="Your name"><Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></Field>}
               <Field label="Email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></Field>
-              <Field label={setup ? "Password (10+ characters)" : "Password"}><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={setup ? "new-password" : "current-password"} required minLength={setup ? 10 : 1} /></Field>
+              <Field label={setup ? "Password (10+ characters)" : "Password"}><PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={setup ? "new-password" : "current-password"} required minLength={setup ? 10 : 1} /></Field>
             </div>
             {err && <p className="mt-3 text-[13px] text-neg">{err}</p>}
             <Button type="submit" variant="primary" className="mt-5 h-10 w-full" disabled={busy}>{setup ? <LockKeyhole /> : <ArrowRight />}{busy ? "Please wait…" : setup ? "Create owner account" : "Sign in"}</Button>
@@ -89,12 +89,26 @@ function ForgotPassword({ onClose }: { onClose: () => void }) {
             <p className="text-[13px] text-muted">Add <code>OWNER_RESET_CODE</code> (16+ characters) in Vercel → Settings → Environment Variables, redeploy, then enter it here.</p>
             <Field label="Owner email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></Field>
             <Field label="Reset code"><Input value={code} onChange={(e) => setCode(e.target.value)} required autoComplete="off" /></Field>
-            <Field label="New password (10+ characters)"><Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} required minLength={10} autoComplete="new-password" /></Field>
+            <Field label="New password (10+ characters)"><PasswordInput value={pw} onChange={(e) => setPw(e.target.value)} required minLength={10} autoComplete="new-password" /></Field>
             {msg && <p className={`text-[13px] ${msg.ok ? "text-pos" : "text-neg"}`}>{msg.text}</p>}
             <div className="flex gap-2"><Button type="button" onClick={onClose}>Close</Button><Button type="submit" variant="primary" disabled={busy}>{busy ? "Please wait…" : "Set new password"}</Button></div>
           </form>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Password box with an eye button to show or hide what was typed. */
+function PasswordInput(props: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [show, setShow] = React.useState(false);
+  return (
+    <div className="relative">
+      <Input {...props} type={show ? "text" : "password"} className="pr-11" />
+      <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show}
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-faint hover:text-ink focus-visible:text-ink">
+        {show ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
+      </button>
     </div>
   );
 }

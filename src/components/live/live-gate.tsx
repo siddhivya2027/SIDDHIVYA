@@ -8,10 +8,10 @@ import { fetchMe, toSession, type MeUser } from "@/lib/live/auth-client";
 import { startSync } from "@/lib/live/sync";
 import { useStore } from "@/lib/store";
 
-/** Pages that run on generated sample numbers. In live mode they are not shown; the app opens on One-Click Launch. */
+/** Pages that run on generated sample numbers. In live mode they are not shown; the app opens on the Dashboard. */
 export const DEMO_ONLY = ["/overview", "/ai", "/marketplaces", "/meta-ads", "/advertising", "/sales", "/products", "/reports", "/clients", "/settings"];
 /** Pages a seller login may open. */
-const SELLER_OK = ["/launch", "/orders"];
+const SELLER_OK = ["/dashboard", "/launch", "/orders"];
 
 /** Live mode: checks the real login, loads the data, keeps it saved. Children render only when ready. */
 export function LiveGate({ children, fallback }: { children: React.ReactNode; fallback: React.ReactNode }) {
@@ -34,8 +34,8 @@ export function LiveGate({ children, fallback }: { children: React.ReactNode; fa
   }, [router]);
   React.useEffect(() => {
     if (!ready || !user) return;
-    if (DEMO_ONLY.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/launch");
-    else if (user.role === "seller" && !SELLER_OK.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/launch");
+    if (DEMO_ONLY.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/dashboard");
+    else if (user.role === "seller" && !SELLER_OK.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/dashboard");
   }, [ready, user, path, router]);
   if (!ready || !user) return <>{fallback}</>;
   return <>{children}{user.mustChange && <ChangePassword forced />}</>;

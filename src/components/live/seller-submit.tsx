@@ -2,7 +2,8 @@
 import { ImagePlus, Send, X } from "lucide-react";
 import * as React from "react";
 import { toast } from "@/components/shared";
-import { Button, Field, Input, Modal, Textarea } from "@/components/ui";
+import { Button, Field, Input, Modal, Select, Textarea } from "@/components/ui";
+import { CATEGORY_GROUPS, CATEGORY_LABEL, FOOD_CATEGORIES } from "@/lib/launch/engine";
 import { compressPhoto } from "@/lib/launch/media";
 import type { LaunchProduct, Photo } from "@/lib/launch/types";
 import { useStore } from "@/lib/store";
@@ -18,10 +19,11 @@ async function shrink(f: File): Promise<Photo> {
 
 /** Seller login: send a new product to the agency team (details + photos). The team prepares it and sends it back for approval. */
 export function SellerSubmit({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [f, setF] = React.useState({ name: "", size: "250 g", price: "", mrp: "", stock: "", ingredients: "", story: "", shelf: "30", note: "" });
+  const [f, setF] = React.useState({ category: "non_food", name: "", size: "", price: "", mrp: "", stock: "", ingredients: "", story: "", shelf: "30", note: "" });
   const [photos, setPhotos] = React.useState<Photo[]>([]);
   const [busy, setBusy] = React.useState(false);
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+  const food = FOOD_CATEGORIES.includes(f.category as never);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   const num = (s: string) => Number(s.replace(/[^\d.]/g, ""));
   const addPhotos = async (files: FileList | null) => {
     if (!files) return;
@@ -37,7 +39,7 @@ export function SellerSubmit({ open, onClose }: { open: boolean; onClose: () => 
     setBusy(true);
     try {
       const r = await fetch("/api/v1/launch/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
-        name: f.name, size: f.size, price: num(f.price), mrp: num(f.mrp), stock: Math.round(num(f.stock) || 0), ingredients: f.ingredients, story: f.story,
+        category: f.category, name: f.name, size: f.size || "1 piece", price: num(f.price), mrp: num(f.mrp), stock: Math.round(num(f.stock) || 0), ingredients: f.ingredients, story: f.story,
         shelfLifeDays: Math.max(1, Math.round(num(f.shelf) || 30)), note: f.note, photos: photos.map(({ src, w, h }) => ({ src, w, h })),
       }) });
       const j = (await r.json()) as { launch?: LaunchProduct; error?: string };
@@ -45,23 +47,24 @@ export function SellerSubmit({ open, onClose }: { open: boolean; onClose: () => 
       const p = j.launch;
       useStore.setState((s) => ({ launches: [p, ...s.launches.filter((x) => x.id !== p.id)] }));
       toast("Sent to the team. You will get a message to approve it.");
-      setF({ name: "", size: "250 g", price: "", mrp: "", stock: "", ingredients: "", story: "", shelf: "30", note: "" }); setPhotos([]); onClose();
+      setF({ category: f.category, name: "", size: "", price: "", mrp: "", stock: "", ingredients: "", story: "", shelf: "30", note: "" }); setPhotos([]); onClose();
     } finally { setBusy(false); }
   };
   return (
     <Modal open={open} onOpenChange={(o) => { if (!o) onClose(); }} title="Send a new product" description="Fill what you know and add clear photos. The team writes the listings for every app and sends it back for your approval." footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" disabled={busy} onClick={() => void send()}><Send />{busy ? "Sending…" : "Send to team"}</Button></>}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Product name" className="sm:col-span-2"><Input value={f.name} onChange={set("name")} placeholder="Kaju Katli" /></Field>
-        <Field label="Pack size"><Input value={f.size} onChange={set("size")} placeholder="250 g" /></Field>
-        <Field label="Packs in stock"><Input inputMode="numeric" value={f.stock} onChange={set("stock")} /></Field>
+        <Field label="Type of product"><Select value={f.category} onChange={set("category")}>{CATEGORY_GROUPS.map((g) => <optgroup key={g.label} label={g.label}>{g.items.map((k) => <option key={k} value={k}>{CATEGORY_LABEL[k]}</option>)}</optgroup>)}</Select></Field>
+        <Field label="Product name"><Input value={f.name} onChange={set("name")} placeholder={food ? "Kaju Katli" : "Soft silk saree"} /></Field>
+        <Field label={food ? "Pack size" : "Size / quantity"}><Input value={f.size} onChange={set("size")} placeholder={food ? "250 g" : "Free size / 1 piece / 100 ml"} /></Field>
+        <Field label={food ? "Packs in stock" : "Pieces in stock"}><Input inputMode="numeric" value={f.stock} onChange={set("stock")} /></Field>
         <Field label="Selling price (Rs)"><Input inputMode="decimal" value={f.price} onChange={set("price")} /></Field>
-        <Field label="MRP on the pack (Rs)"><Input inputMode="decimal" value={f.mrp} onChange={set("mrp")} /></Field>
-        <Field label="Ingredients" className="sm:col-span-2"><Input value={f.ingredients} onChange={set("ingredients")} placeholder="Cashew, sugar, ghee" /></Field>
-        <Field label="About the product (optional)" className="sm:col-span-2"><Textarea rows={2} value={f.story} onChange={set("story")} placeholder="Made fresh every morning in our shop…" /></Field>
-        <Field label="Shelf life (days)"><Input inputMode="numeric" value={f.shelf} onChange={set("shelf")} /></Field>
+        <Field label="MRP (Rs)"><Input inputMode="decimal" value={f.mrp} onChange={set("mrp")} /></Field>
+        <Field label={food ? "Ingredients" : "Made of / material"} className="sm:col-span-2"><Input value={f.ingredients} onChange={set("ingredients")} placeholder={food ? "Cashew, sugar, ghee" : "Pure silk, zari border"} /></Field>
+        <Field label="About the product (optional)" className="sm:col-span-2"><Textarea rows={2} value={f.story} onChange={set("story")} placeholder={food ? "Made fresh every morning in our shop…" : "Woven by hand in our family workshop…"} /></Field>
+        {food && <Field label="Shelf life (days)"><Input inputMode="numeric" value={f.shelf} onChange={set("shelf")} /></Field>}
         <Field label="Note to the team (optional)"><Input value={f.note} onChange={set("note")} /></Field>
         <div className="sm:col-span-2">
-          <p className="mb-1.5 text-[12px] font-medium text-muted">Photos ({photos.length}/6) — front of pack, product close-up, label with MRP & FSSAI</p>
+          <p className="mb-1.5 text-[12px] font-medium text-muted">Photos ({photos.length}/6) — front, close-up, label with MRP{food ? " & FSSAI" : ""}</p>
           <div className="flex flex-wrap gap-2">
             {photos.map((ph, i) => (
               <div key={ph.id} className="relative">

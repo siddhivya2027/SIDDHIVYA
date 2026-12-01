@@ -3,6 +3,7 @@ import { BarChart3, BellRing, Hand, Building2, UsersRound, Handshake, Clapperboa
 export interface NavItem { href: string; label: string; icon: LucideIcon; badge?: string }
 export const NAV: { group: string; items: NavItem[] }[] = [
   { group: "Sell everywhere", items: [
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/launch", label: "One-Click Launch", icon: Rocket },
     { href: "/channels", label: "Channels & stock", icon: Store },
     { href: "/search", label: "Search Everywhere", icon: Search },
@@ -51,7 +52,7 @@ export const TOUR = [
 /** Live mode menu: only pages that run on real data, plus Sellers and Team. Seller logins see their products and orders only. */
 const DEMO_ONLY_PREFIX = ["/overview", "/ai", "/marketplaces", "/meta-ads", "/advertising", "/sales", "/products", "/reports", "/clients", "/settings"];
 export function liveNav(sellerLogin: boolean): { group: string; items: NavItem[] }[] {
-  if (sellerLogin) return [{ group: "My shop", items: [{ href: "/launch", label: "My products", icon: Rocket }, { href: "/orders", label: "Orders & money", icon: Wallet }] }];
+  if (sellerLogin) return [{ group: "My shop", items: [{ href: "/dashboard", label: "Dashboard", icon: LayoutDashboard }, { href: "/launch", label: "My products", icon: Rocket }, { href: "/orders", label: "Orders & money", icon: Wallet }] }];
   const keep = NAV.map((g) => ({ ...g, items: g.items.filter((i) => !DEMO_ONLY_PREFIX.some((p) => i.href === p || i.href.startsWith(p + "/"))) })).filter((g) => g.items.length);
   const agency = keep.find((g) => g.group === "Agency");
   const extra = [{ href: "/sellers", label: "Sellers", icon: Handshake }, { href: "/team", label: "Team & logins", icon: UsersRound }];

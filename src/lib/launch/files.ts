@@ -4,9 +4,15 @@
  * templates ask for, named plainly — the team copies the columns into the portal's latest template.
  */
 import { CH } from "./channels";
-import { aiSummary, FOOD_LABEL, structuredData } from "./engine";
+import { aiSummary, CATEGORY_LABEL, isFood, structuredData } from "./engine";
 import type { ChannelId, LaunchProduct, SellerSetup } from "./types";
 
+/** Google product category (top level of Google's list) for each kind of product. */
+const GOOGLE_CATEGORY: Record<string, string> = {
+  sweets: "Food, Beverages & Tobacco > Food Items", snacks: "Food, Beverages & Tobacco > Food Items", pickles: "Food, Beverages & Tobacco > Food Items", spices: "Food, Beverages & Tobacco > Food Items", other_food: "Food, Beverages & Tobacco > Food Items",
+  fashion: "Apparel & Accessories", jewellery: "Apparel & Accessories > Jewelry", beauty: "Health & Beauty", health: "Health & Beauty", home: "Home & Garden",
+  handicrafts: "Arts & Entertainment > Hobbies & Creative Arts", electronics: "Electronics", toys: "Toys & Games", sports: "Sporting Goods", books: "Media > Books",
+};
 export function download(content: BlobPart, name: string, type = "text/plain") {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement("a");
@@ -28,10 +34,10 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 export function channelSheet(p: LaunchProduct, ch: ChannelId, s?: SellerSetup): { name: string; csv: string } {
   const l = p.listings.find((x) => x.channel === ch);
   if (!l) throw new Error("Channel listing not found");
-  const head = ["Product name", "Brand", "SKU", "Category", "Pack size", "Net weight (g)", "Selling price (INR)", "MRP (INR)", "GST rate (%)", "Stock to send", "Shelf life (days)", "Ingredients", "Key point 1", "Key point 2", "Key point 3", "Key point 4", "Key point 5", "Description", "FSSAI licence no.", "GSTIN", "Pickup pincode", "Image 1 file", "Image 2 file", "Image 3 file"];
+  const head = ["Product name", "Brand", "SKU", "Category", "Pack size", "Net weight (g)", "Selling price (INR)", "MRP (INR)", "GST rate (%)", "Stock to send", "Shelf life (days)", "Ingredients / material", "Key point 1", "Key point 2", "Key point 3", "Key point 4", "Key point 5", "Description", "FSSAI licence no.", "GSTIN", "Pickup pincode", "Image 1 file", "Image 2 file", "Image 3 file"];
   const imgs = p.photos.slice(0, 3).map((_, i) => `${slug(p.name)}-${i + 1}.jpg`);
-  const row = [l.title, p.brand, p.sku, FOOD_LABEL[p.category], p.size, p.weightGrams, l.price, p.mrp, Math.round(p.gstPct * 100), l.stock, p.shelfLifeDays, p.ingredients,
-    ...Array.from({ length: 5 }, (_, i) => l.bullets[i] ?? ""), l.description, s?.fssaiNumber ?? "", s?.gstin ?? "", s?.pickupPincode ?? "", ...Array.from({ length: 3 }, (_, i) => imgs[i] ?? "")];
+  const row = [l.title, p.brand, p.sku, CATEGORY_LABEL[p.category] ?? "Product", p.size, p.weightGrams, l.price, p.mrp, Math.round(p.gstPct * 100), l.stock, isFood(p) ? p.shelfLifeDays : "", p.ingredients,
+    ...Array.from({ length: 5 }, (_, i) => l.bullets[i] ?? ""), l.description, isFood(p) ? s?.fssaiNumber ?? "" : "", s?.gstin ?? "", s?.pickupPincode ?? "", ...Array.from({ length: 3 }, (_, i) => imgs[i] ?? "")];
   return { name: `${slug(p.brand)}-${slug(p.name)}-${slug(CH[ch].label)}-upload.csv`, csv: toCsv([[`SIDDHIVYA upload sheet for ${CH[ch].label} — copy these columns into the portal's latest template`], head, row]) };
 }
 
@@ -51,7 +57,7 @@ export function merchantFeed(items: LaunchProduct[], siteUrl: string): string {
   const rows = items.map((p) => {
     const g = p.listings.find((l) => l.channel === "google");
     return [p.sku || p.id, g?.title ?? `${p.brand} ${p.name}`, (g?.description ?? "").replace(/\s+/g, " "), `${siteUrl.replace(/\/$/, "")}/products/${slug(p.name)}`, `${siteUrl.replace(/\/$/, "")}/images/${slug(p.name)}-1.jpg`,
-      p.stock > 0 ? "in_stock" : "out_of_stock", `${p.price.toFixed(2)} INR`, p.brand, "new", "no", p.category === "non_food" ? "" : "Food, Beverages & Tobacco > Food Items"];
+      p.stock > 0 ? "in_stock" : "out_of_stock", `${p.price.toFixed(2)} INR`, p.brand, "new", "no", GOOGLE_CATEGORY[p.category] ?? ""];
   });
   return [head, ...rows].map((r) => r.map((v) => String(v).replace(/\t/g, " ")).join("\t")).join("\n");
 }

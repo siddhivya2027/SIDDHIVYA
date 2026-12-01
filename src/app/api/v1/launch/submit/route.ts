@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireUser } from "@/server/auth";
 import { audit, db } from "@/server/db";
 import { sendTelegram } from "@/server/launch/notify";
-import { newLaunch, writeFaq, writeListings } from "@/lib/launch/engine";
+import { CATEGORY_LABEL, newLaunch, writeFaq, writeListings } from "@/lib/launch/engine";
 import type { LaunchProduct } from "@/lib/launch/types";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +13,7 @@ const MAX_PHOTO = 450_000; // characters of a data URL (~330 KB image) — photo
 const photo = z.object({ src: z.string().max(MAX_PHOTO).regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/), w: z.number().int().min(1).max(4000), h: z.number().int().min(1).max(4000) });
 const schema = z.object({
   name: z.string().trim().min(2).max(120),
+  category: z.string().refine((c) => c in CATEGORY_LABEL).default("non_food"),
   size: z.string().trim().min(1).max(40),
   price: z.number().min(1).max(1_000_000),
   mrp: z.number().min(1).max(1_000_000),
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
   const id = `S${Date.now().toString(36)}${randomBytes(2).toString("hex")}`;
   const base = newLaunch(id, u.clientId, brand);
   const p0: LaunchProduct = {
-    ...base, name: d.name, size: d.size, price: d.price, mrp: d.mrp, stock: d.stock, ingredients: d.ingredients, story: d.story, shelfLifeDays: d.shelfLifeDays,
+    ...base, name: d.name, category: d.category as LaunchProduct["category"], size: d.size, price: d.price, mrp: d.mrp, stock: d.stock, ingredients: d.ingredients, story: d.story, shelfLifeDays: d.shelfLifeDays,
     photos: d.photos.map((ph, i) => ({ id: `${id}-p${i}`, ...ph })),
     submitted: { by: u.name, at: Date.now(), note: d.note },
   };
@@ -45,6 +46,6 @@ export async function POST(request: Request) {
   const p: LaunchProduct = { ...p1, faq: writeFaq(p1) };
   await db().doc.create({ data: { kind: "launch", id, clientId: u.clientId, data: p as unknown as Prisma.InputJsonValue, updatedBy: u.email } });
   await audit(u.email, "launch.submitted_by_seller", id);
-  await sendTelegram(`📦 New product from ${u.name} (${brand}): ${d.name} ${d.size}, Rs ${d.price}, ${d.stock} packs, ${d.photos.length} photos.${d.note ? ` Note: ${d.note}` : ""} Open One-Click Launch to complete it.`).catch(() => null);
+  await sendTelegram(`📦 New product from ${u.name} (${brand}): ${d.name} ${d.size}, Rs ${d.price}, ${d.stock} in stock, ${d.photos.length} photos.${d.note ? ` Note: ${d.note}` : ""} Open One-Click Launch to complete it.`).catch(() => null);
   return Response.json({ ok: true, launch: p });
 }

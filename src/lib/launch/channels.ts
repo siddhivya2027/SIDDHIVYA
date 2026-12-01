@@ -9,7 +9,7 @@ export interface ChannelInfo {
   delivery: DeliveryMode;
   /** Fee calculator used for profit per unit (none for social/search). */
   fees?: CalcId;
-  /** Category id inside the fee calculator for food products. */
+  /** Fallback category id inside the fee calculator (food). The real one comes from feeCategoryFor(). */
   foodCategory?: string;
   /** Title length the channel accepts comfortably. */
   titleMax: number;
@@ -25,11 +25,11 @@ export interface ChannelInfo {
 export const CHANNELS: ChannelInfo[] = [
   { id: "amazon", label: "Amazon", kind: "marketplace", color: "#eb6834", delivery: "api", fees: "amazon", foodCategory: "grocery", titleMax: 150, bulletCount: 5,
     how: "Creates or updates the listing through Amazon's Selling Partner API and sets price and stock.",
-    needs: "Amazon seller account, Grocery & Gourmet category approval, FSSAI licence valid for at least 6 more months.",
+    needs: "Amazon seller account in the seller's own name. Food: Grocery & Gourmet approval + FSSAI valid 6+ months. Some other categories (beauty, jewellery) need category approval.",
     env: ["AMAZON_SP_CLIENT_ID", "AMAZON_SP_CLIENT_SECRET", "AMAZON_SP_REFRESH_TOKEN", "AMAZON_SELLER_ID"] },
   { id: "flipkart", label: "Flipkart", kind: "marketplace", color: "#2a78d6", delivery: "api", fees: "flipkart", foodCategory: "grocery", titleMax: 100, bulletCount: 5,
     how: "The first listing is approved inside Flipkart Seller Hub. After that SIDDHIVYA updates price and stock through the Flipkart API.",
-    needs: "Flipkart seller account, grocery category approval, FSSAI licence, the product's FSN from Seller Hub.",
+    needs: "Flipkart seller account in the seller's own name, the product's FSN from Seller Hub. Food: grocery approval + FSSAI licence.",
     env: ["FLIPKART_APP_ID", "FLIPKART_APP_SECRET", "FLIPKART_LOCATION_ID"] },
   { id: "meesho", label: "Meesho", kind: "marketplace", color: "#993399", delivery: "sheet", fees: "meesho", foodCategory: "all", titleMax: 100, bulletCount: 4,
     how: "Meesho has no open seller API, so SIDDHIVYA makes the catalogue upload sheet for the Meesho Supplier Panel.",
@@ -37,15 +37,15 @@ export const CHANNELS: ChannelInfo[] = [
     env: [] },
   { id: "blinkit", label: "Blinkit", kind: "quick", color: "#d6aa00", delivery: "sheet", fees: "blinkit", foodCategory: "fmcg", titleMax: 80, bulletCount: 3,
     how: "Makes the product sheet for the Blinkit Seller Hub. Blinkit's category team reviews it and stocks it in city warehouses.",
-    needs: "Brand approval (often 3–6 weeks), FSSAI licence, stock delivered to Blinkit warehouses, clear best-before date.",
+    needs: "Brand approval (often 3–6 weeks), stock delivered to Blinkit warehouses. Food: FSSAI licence and a clear best-before date. Mostly daily-need items (food, beauty, home).",
     env: [] },
   { id: "zepto", label: "Zepto", kind: "quick", color: "#6a28a0", delivery: "sheet", fees: "zepto", foodCategory: "fmcg", titleMax: 80, bulletCount: 3,
     how: "Makes the product sheet for the Zepto brand portal. Zepto stocks it in its own dark stores.",
-    needs: "Brand approval, FSSAI licence, stock delivered to Zepto warehouses, clear best-before date.",
+    needs: "Brand approval, stock delivered to Zepto warehouses. Food: FSSAI licence and a clear best-before date.",
     env: [] },
   { id: "instamart", label: "Swiggy Instamart", kind: "quick", color: "#fc8019", delivery: "sheet", fees: "instamart", foodCategory: "fmcg", titleMax: 80, bulletCount: 3,
     how: "Makes the product sheet for the Swiggy Instamart brand team, who review and stock it.",
-    needs: "Brand approval through the Instamart brand team, FSSAI licence, stock in Instamart warehouses.",
+    needs: "Brand approval through the Instamart brand team, stock in Instamart warehouses. Food: FSSAI licence.",
     env: [] },
   { id: "facebook", label: "Facebook", kind: "social", color: "#1877f2", delivery: "api", titleMax: 120, bulletCount: 0,
     how: "Posts the product photo and caption to the seller's Facebook Page through Meta's Graph API.",

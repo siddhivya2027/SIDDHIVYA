@@ -9,13 +9,13 @@ export type CheckId = "gst" | "pan" | "bank" | "fssai" | "own_contact" | "addres
 export interface CheckItem { id: CheckId; title: string; short: string; why: string; note?: string }
 
 export const SELLER_CHECKLIST: CheckItem[] = [
-  { id: "gst", title: "GST number", short: "GSTIN — or a GST Enrolment ID to start on Meesho only", why: "Amazon and Flipkart need a GSTIN for almost every product, including sweets. Tax on each sale is counted under this number.", note: "No GST yet? Start on Meesho (own state only) with a free GST Enrolment ID, plus Instagram and WhatsApp, while we help you get GST." },
+  { id: "gst", title: "GST number", short: "GSTIN — or a GST Enrolment ID to start on Meesho only", why: "Amazon and Flipkart need a GSTIN for almost every product — clothes, food, beauty, home goods. Tax on each sale is counted under this number.", note: "No GST yet? Start on Meesho (own state only) with a free GST Enrolment ID, plus Instagram and WhatsApp, while we help you get GST." },
   { id: "pan", title: "PAN card", short: "PAN of the owner or the business", why: "Every marketplace checks the owner's identity with PAN." },
   { id: "bank", title: "Bank account in the shop's or owner's name", short: "Account + IFSC, in the same name as GST/PAN", why: "Marketplaces send sale money only to the seller's own bank account. The name must match GST and PAN." },
   { id: "fssai", title: "FSSAI licence (for food)", short: "14-digit FSSAI number, still valid", why: "Needed to sell any food online. Amazon also checks that it has enough validity left." },
   { id: "own_contact", title: "Seller's own mobile number and email", short: "Not the agency's number or email", why: "The mobile and email are the key to the account. They must be the seller's own, so the account stays fully theirs. One phone number cannot run many seller accounts." },
   { id: "address", title: "Shop address proof", short: "Rent agreement, electricity bill or GST address", why: "Used for pickup, returns and account verification." },
-  { id: "photos", title: "3 or more clear product photos", short: "White background, label with MRP and FSSAI visible", why: "Listings without clear photos are hidden or rejected." },
+  { id: "photos", title: "3 or more clear product photos", short: "White background, MRP label visible (and FSSAI for food)", why: "Listings without clear photos are hidden or rejected." },
   { id: "team_access", title: "Our team added as a user", short: "You invite us from your seller panel — no password sharing", why: "Amazon and Flipkart let you invite users by email with limited access. Our team logs in with its own login, so you never share your password or OTP, and you can remove us any time." },
 ];
 
@@ -69,4 +69,10 @@ export function checklistMessage(sellerName: string, st: CheckState[], agency = 
 }
 
 /** FSSAI is only needed for food sellers. Unknown → treat as food (safer). */
-export const isFoodBusiness = (industry = "") => !industry.trim() || !/cloth|saree|silk|garment|jewel|craft|toy|cosmetic|electronic|furniture|footwear|book/i.test(industry);
+export const isFoodBusiness = (industry = "") => {
+  const t = industry.trim();
+  if (!t) return true;
+  if (/hair|skin|cosmetic|beauty|soap|shampoo|perfume/i.test(t)) return false;
+  if (/sweet|snack|namkeen|food|pickle|spice|masala|bakery|cake|chocolate|\btea\b|coffee|honey|millet|grocery|dry ?fruit|\bnuts?\b|ghee|\boils?\b|mithai|savour|biscuit|beverage|juice/i.test(t)) return true;
+  return !/cloth|saree|sari\b|silk|garment|textile|handloom|fashion|apparel|kurta|jewel|craft|gift|toy|cosmetic|beauty|skin|hair|ayurved|wellness|electronic|mobile|furniture|decor|\bhome\b|kitchen|footwear|shoe|bag|leather|watch|book|stationery|sport|fitness|perfume/i.test(t);
+};

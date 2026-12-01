@@ -1,4 +1,5 @@
 "use client";
+import * as React from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,19 +10,25 @@ import { LIVE } from "@/lib/live/mode";
 import { liveNav, NAV } from "./nav";
 
 /** SIDDHIVYA lotus mark: three petals rising from a base line — growth from a steady root. */
+/** SIDDHIVYA lotus — three petals opening on a shelf (logo option 01). */
 export function BrandMark({ size = 28 }: { size?: number }) {
+  const id = React.useId().replace(/:/g, "");
   return (
-    <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden className="shrink-0">
+    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden className="shrink-0">
       <defs>
-        <linearGradient id="siddhi-mark" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--ai)" />
-          <stop offset="1" stopColor="var(--accent)" />
+        <linearGradient id={`lotus-${id}`} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#a8306c" />
+          <stop offset=".55" stopColor="#c2510c" />
+          <stop offset="1" stopColor="#f5a742" />
         </linearGradient>
       </defs>
-      <rect width="28" height="28" rx="8" fill="url(#siddhi-mark)" />
-      <path d="M14 6.5c2.3 2.4 3.4 4.9 3.4 7.4s-1.1 4.6-3.4 6.1c-2.3-1.5-3.4-3.7-3.4-6.1s1.1-5 3.4-7.4z" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M13.2 20c-3.9.2-6.8-1.5-7.9-4.8 2.8-.6 5.4.2 7.2 2.3M14.8 20c3.9.2 6.8-1.5 7.9-4.8-2.8-.6-5.4.2-7.2 2.3" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M8.5 22.6h11" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+      <rect width="120" height="120" rx="30" fill={`url(#lotus-${id})`} />
+      <g fill="#fff">
+        <path d="M60 22c9 10 13 22 13 34s-5 22-13 28c-8-6-13-16-13-28s4-24 13-34z" />
+        <path d="M30 44c12 1 22 7 28 17 4 7 5 15 2 23-11-1-21-6-27-15-5-8-6-17-3-25z" opacity=".85" />
+        <path d="M90 44c-12 1-22 7-28 17-4 7-5 15-2 23 11-1 21-6 27-15 5-8 6-17 3-25z" opacity=".85" />
+        <rect x="28" y="88" width="64" height="7" rx="3.5" opacity=".9" />
+      </g>
     </svg>
   );
 }

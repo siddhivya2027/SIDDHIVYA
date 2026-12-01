@@ -5,7 +5,7 @@
  * Amazon "search terms" box text, ad keywords, and a tick-off playbook with copy-paste messages.
  */
 import { CH } from "./channels";
-import { FOOD_LABEL } from "./engine";
+import { CATEGORY_WORD, isFood } from "./engine";
 import type { LaunchProduct } from "./types";
 
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -22,7 +22,7 @@ export function fitBytes(words: string[], max = AMAZON_BACKEND_MAX): string {
   return out;
 }
 
-const shopWord = (p: LaunchProduct) => (p.category === "sweets" ? "sweet shop" : FOOD_LABEL[p.category].toLowerCase());
+const shopWord = (p: LaunchProduct) => (p.category === "sweets" ? "sweet shop" : p.category === "non_food" ? "shop" : `${CATEGORY_WORD[p.category] ?? "products"} shop`);
 
 export interface KeywordPack {
   main: string[]; // the seller's own search words
@@ -60,8 +60,8 @@ export function keywordPack(p: LaunchProduct, city = ""): KeywordPack {
 
   const adAuto = name ? uniq([name, `${name} ${clean(p.size).toLowerCase()}`, `buy ${name} online`, ...main.map((w) => w.toLowerCase()), ...local.slice(0, 12)]).slice(0, 30) : [];
   const adKeywords = m.adKeywords?.trim() ? uniq(splitWords(m.adKeywords)) : adAuto;
-  const negative = m.negativeKeywords?.trim() ? uniq(splitWords(m.negativeKeywords)) : ["recipe", "how to make", "free", "job", "wholesale price list", "near me open now"].slice(0, p.category === "non_food" ? 4 : 6);
-  const tagWords = [p.brand, p.name, ...main.slice(0, 4), ...areas.slice(0, 2).map((a) => `${a} ${p.category === "sweets" ? "sweets" : "food"}`)];
+  const negative = m.negativeKeywords?.trim() ? uniq(splitWords(m.negativeKeywords)) : (isFood(p) ? ["recipe", "how to make", "free", "job", "wholesale price list", "near me open now"] : ["free", "job", "second hand", "used", "repair", "rent"]);
+  const tagWords = [p.brand, p.name, ...main.slice(0, 4), ...areas.slice(0, 2).map((a) => `${a} ${CATEGORY_WORD[p.category] ?? "shop"}`)];
   const autoTags = uniq(tagWords.map((w) => "#" + w.replace(/[^\p{L}\p{N}]/gu, "")).filter((t) => t.length > 2)).slice(0, 10).join(" ");
   const hashtags = m.hashtags?.trim() ? clean(m.hashtags) : autoTags;
   const aiQuestions = name ? uniq([

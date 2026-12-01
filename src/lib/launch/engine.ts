@@ -8,8 +8,43 @@ import { calculate, FEE_CONFIGS, type FeeResult } from "@/lib/site/fees";
 import { CH, CHANNELS } from "./channels";
 import type { AdPlan, ChannelId, ChannelListing, FoodCategory, LaunchProduct, SellerSetup } from "./types";
 
-export const FOOD_LABEL: Record<FoodCategory, string> = { sweets: "Indian sweets", snacks: "Snacks & namkeen", pickles: "Pickles", spices: "Spices & masalas", other_food: "Other packaged food", non_food: "Not food" };
-export const isFood = (p: Pick<LaunchProduct, "category">) => p.category !== "non_food";
+export const CATEGORY_LABEL: Record<FoodCategory, string> = {
+  sweets: "Indian sweets", snacks: "Snacks & namkeen", pickles: "Pickles", spices: "Spices & masalas", other_food: "Other packaged food",
+  fashion: "Clothing, sarees & footwear", jewellery: "Jewellery & accessories", beauty: "Beauty & personal care", health: "Ayurveda & wellness",
+  home: "Home & kitchen", handicrafts: "Handicrafts & gifts", electronics: "Electronics & accessories", toys: "Toys & kids", sports: "Sports & fitness", books: "Books & stationery",
+  non_food: "Other product",
+};
+/** Older name for the same labels. */
+export const FOOD_LABEL = CATEGORY_LABEL;
+export const FOOD_CATEGORIES: readonly FoodCategory[] = ["sweets", "snacks", "pickles", "spices", "other_food"];
+export const CATEGORY_GROUPS: { label: string; items: FoodCategory[] }[] = [
+  { label: "Food", items: [...FOOD_CATEGORIES] },
+  { label: "Other products", items: ["fashion", "jewellery", "beauty", "health", "home", "handicrafts", "electronics", "toys", "sports", "books", "non_food"] },
+];
+export const isFood = (p: Pick<LaunchProduct, "category">) => FOOD_CATEGORIES.includes(p.category);
+/** The short word buyers type for this kind of product, used in local searches and hashtags. */
+export const CATEGORY_WORD: Record<FoodCategory, string> = {
+  sweets: "sweets", snacks: "snacks", pickles: "pickles", spices: "masala", other_food: "food",
+  fashion: "clothing", jewellery: "jewellery", beauty: "beauty products", health: "ayurvedic products", home: "home decor", handicrafts: "handicrafts",
+  electronics: "electronics", toys: "toys", sports: "sports goods", books: "books", non_food: "shop",
+};
+/** Which fee table on each app applies to this kind of product. */
+export function feeCategoryFor(category: FoodCategory, channel: ChannelId): string {
+  const food = FOOD_CATEGORIES.includes(category);
+  const info = CH[channel];
+  const ids = info.fees ? FEE_CONFIGS[info.fees].categories.map((c) => c.id) : [];
+  const want = (() => {
+    if (info.kind === "quick") return category === "beauty" || category === "health" ? "care" : food && ids.includes("grocery") ? "grocery" : "fmcg";
+    if (food) return "grocery";
+    if (category === "fashion" || category === "jewellery") return "fashion";
+    if (category === "beauty" || category === "health") return "beauty";
+    if (category === "electronics") return "electronics";
+    if (category === "sports" || category === "toys") return "sports";
+    if (category === "books") return "books";
+    return "home";
+  })();
+  return ids.includes(want) ? want : (info.foodCategory && ids.includes(info.foodCategory) ? info.foodCategory : ids[0] ?? "");
+}
 
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 const sentence = (s: string) => { const t = clean(s); return t ? (t[0].toUpperCase() + t.slice(1)).replace(/([^.!?])$/, "$1.") : ""; };
@@ -21,7 +56,7 @@ export function newLaunch(id: string, clientId: string, brand: string): LaunchPr
   const now = Date.now();
   return {
     id, clientId, createdAt: now, updatedAt: now,
-    name: "", brand, category: "sweets", sku: "", size: "250 g", weightGrams: 300,
+    name: "", brand, category: "non_food", sku: "", size: "250 g", weightGrams: 300,
     price: 0, mrp: 0, cost: 0, gstPct: 0.05, stock: 0, shelfLifeDays: 30,
     ingredients: "", story: "", keyPoints: [], keywords: "",
     photos: [], amazonProductType: "", flipkartFsn: "",
@@ -43,7 +78,7 @@ function titleFor(p: LaunchProduct, ch: ChannelId): string {
 function autoPoints(p: LaunchProduct): string[] {
   const pts = [...p.keyPoints.map(clean).filter(Boolean)];
   if (p.ingredients) pts.push(`Made with ${lowerFirst(p.ingredients).replace(/\.$/, "")}`);
-  if (p.size) pts.push(`Net quantity: ${p.size} per pack`);
+  if (p.size) pts.push(isFood(p) ? `Net quantity: ${p.size} per pack` : `Size / quantity: ${p.size}`);
   if (isFood(p) && p.shelfLifeDays) pts.push(`Best before ${p.shelfLifeDays} days from packing. Store in a cool, dry place${p.category === "sweets" ? "; refrigerate after opening" : ""}`);
   if (p.story) pts.push(sentence(p.story).replace(/\.$/, ""));
   return [...new Set(pts)];
@@ -52,8 +87,8 @@ function autoPoints(p: LaunchProduct): string[] {
 function descriptionFor(p: LaunchProduct): string {
   return [
     sentence(p.story),
-    p.ingredients ? `Ingredients: ${sentence(p.ingredients)}` : "",
-    p.size ? `Each pack holds ${p.size}.` : "",
+    p.ingredients ? `${isFood(p) ? "Ingredients" : "Material"}: ${sentence(p.ingredients)}` : "",
+    p.size ? (isFood(p) ? `Each pack holds ${p.size}.` : `Size: ${p.size}.`) : "",
     isFood(p) && p.shelfLifeDays ? `Best before ${p.shelfLifeDays} days from the packing date printed on the box.` : "",
   ].filter(Boolean).join(" ");
 }
@@ -101,7 +136,7 @@ export function profitOn(p: LaunchProduct, l: Pick<ChannelListing, "channel" | "
   const info = CH[l.channel];
   if (!info.fees || !l.price) return null;
   return calculate(FEE_CONFIGS[info.fees], {
-    price: l.price, cost: p.cost, categoryId: info.foodCategory ?? FEE_CONFIGS[info.fees].categories[0].id,
+    price: l.price, cost: p.cost, categoryId: feeCategoryFor(p.category, l.channel),
     weightGrams: p.weightGrams, zone: "national", productGstPct: p.gstPct,
   });
 }
@@ -131,6 +166,9 @@ export function readiness(p: LaunchProduct, s: SellerSetup | undefined): Check[]
     }
     if (p.shelfLifeDays < 15 && on.some((l) => CH[l.channel].kind === "quick")) out.push({ level: "warn", text: `Best-before of ${p.shelfLifeDays} days is short for warehouse stocking. Check each quick-delivery app's minimum.` });
   }
+  const dailyNeeds = isFood(p) || ["beauty", "health", "home", "non_food"].includes(p.category);
+  if (!dailyNeeds) for (const l of on.filter((x) => CH[x.channel].kind === "quick")) out.push({ level: "warn", text: `${CH[l.channel].label} mostly takes daily-need items (food, beauty, home). Ask their brand team before sending ${CATEGORY_LABEL[p.category].toLowerCase()}.`, channel: l.channel });
+  if (["beauty", "health", "jewellery"].includes(p.category) && on.some((l) => l.channel === "amazon" || l.channel === "flipkart")) out.push({ level: "warn", text: `${CATEGORY_LABEL[p.category]} may need category approval on Amazon/Flipkart (brand papers or invoices). Check in the seller panel first.` });
   if (!s?.gstin) out.push({ level: "warn", text: "GSTIN is missing. Most apps need GST registration before selling." });
   for (const l of on) {
     const info = CH[l.channel];
@@ -170,7 +208,7 @@ export function structuredData(p: LaunchProduct, pageUrl = ""): string {
   const data = [
     {
       "@context": "https://schema.org", "@type": "Product", name: `${p.brand} ${p.name}`.trim(), sku: p.sku || undefined, brand: { "@type": "Brand", name: p.brand },
-      description: descriptionFor(p), size: p.size || undefined, category: FOOD_LABEL[p.category],
+      description: descriptionFor(p), size: p.size || undefined, category: CATEGORY_LABEL[p.category] ?? "Product",
       keywords: [...words(p.keywords), ...words(p.localNames ?? ""), ...areasOf(p)].join(", ") || undefined,
       offers: { "@type": "Offer", priceCurrency: "INR", price: p.price, availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", url: offerUrl },
     },
@@ -195,7 +233,7 @@ export function aiSummary(p: LaunchProduct, sellerCity = ""): string {
     `- Price: Rs ${p.price} (MRP Rs ${p.mrp || p.price})`,
     `- Availability: ${p.stock > 0 ? "in stock" : "out of stock"}`,
     isFood(p) ? `- Best before: ${p.shelfLifeDays} days from packing` : "",
-    p.ingredients ? `- Ingredients: ${clean(p.ingredients)}` : "",
+    p.ingredients ? `- ${isFood(p) ? "Ingredients" : "Material"}: ${clean(p.ingredients)}` : "",
     where.length ? `- Buy on: ${where.join(", ")}` : "",
     "",
     ...p.faq.map((f) => `## ${f.q}\n${f.a}\n`),
@@ -225,7 +263,7 @@ export function searchScores(p: LaunchProduct): SearchScore[] {
     mk("AEO", "Be the direct answer to buyers' questions", [
       [p.faq.length >= 4, 3, "Have at least 4 questions and answers (press \"Write FAQ\")."],
       [p.faq.every((f) => f.a.length <= 220), 1, "Keep each answer short (under 2 sentences)."],
-      [!!p.ingredients, 1, "Fill in ingredients — the most asked question for food."],
+      [!!p.ingredients, 1, isFood(p) ? "Fill in ingredients — the most asked question for food." : "Fill in what it is made of (material) — buyers ask this first."],
     ]),
     mk("GEO", "Be named by ChatGPT, Gemini and Perplexity", [
       [!!p.story, 2, "Add who makes it and what makes it different — AI engines quote this."],

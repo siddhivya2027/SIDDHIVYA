@@ -7,7 +7,7 @@ import { PrintButton } from "./print-button";
 
 export const metadata: Metadata = {
   title: `Seller checklist — what you need to sell online · ${SITE.company}`,
-  description: "GST, PAN, bank account, FSSAI, your own mobile and email, address proof, product photos — the documents a shop needs to start selling on Amazon, Flipkart and Meesho.",
+  description: "GST, PAN, bank account, FSSAI (food only), your own mobile and email, address proof, product photos — the documents a shop needs to start selling on Amazon, Flipkart and Meesho.",
   alternates: { canonical: "/seller-checklist" },
 };
 

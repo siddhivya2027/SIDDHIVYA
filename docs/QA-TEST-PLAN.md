@@ -21,13 +21,27 @@ Use two browsers (or one normal + one private window): **Browser A = team**, **B
 | L2 | Sign in with a wrong password, then with an email that doesn't exist | Same message both times: "Email or password is not right." | |
 | L3 | Team & logins → Add team member (Shalini) | Temporary password shown once, with Copy | |
 | L4 | Sign in as Shalini (Browser B) | Forced to set a new password before anything else | |
-| L5 | Sellers → Add seller → Give login → sign in as the seller (Browser B) | Seller sees only "My products" and "Orders & money" | |
-| L6 | As the seller, type `/team`, `/sellers`, `/channels`, `/manual` in the address bar | Sent back to "My products" every time | |
+| L5 | Sellers → Add seller → Give login → sign in as the seller (Browser B) | Seller lands on "Dashboard" and sees only Dashboard, "My products" and "Orders & money" | |
+| L6 | As the seller, type `/team`, `/sellers`, `/channels`, `/manual` in the address bar | Sent back to the Dashboard every time | |
 | L7 | Team & logins → Switch off the seller's login, then refresh Browser B | Seller is signed out at once | |
 | L8 | Account menu → Sign out, then press Back | Login page, no data visible | |
 | L9 | /login → Forgot password? (no reset code set) → I am the owner | "Owner reset is switched off" | |
 | L10 | Add OWNER_RESET_CODE in Vercel, redeploy, reset the owner password, sign in, then remove the code | New password works; old one doesn't | |
 | L11 | Seller login → Send a new product → name, price, MRP, stock, 3 photos → Send | Appears in "My products"; team sees it with "From seller" badge + Telegram message | |
+| L12 | On /login type a password, press the eye icon, press it again | Password shows, then hides again (also on Create owner and Reset fields) | |
+
+## 1b. Dashboard (real numbers)
+
+| ID | Steps | Expected | ✔ |
+|---|---|---|---|
+| D1 | Sign in as owner on an empty database | Dashboard opens first; all 4 money boxes show ₹0; "No orders yet" | |
+| D2 | Orders & money → Add order by hand (₹500, Direct sale) → back to Dashboard | Sales 30 days = ₹500, Orders = 1, "Money already paid" = ₹500, a bar appears today | |
+| D3 | Add a hand order on Amazon | It shows under "Money on the way" until Amazon's payout day | |
+| D4 | Send a product for approval (don't approve) | "Needs attention" shows "Waiting for <seller> to approve" | |
+| D5 | Set stock to 5 on a live product (low-stock limit 20) | Red "Low stock" line in Needs attention | |
+| D6 | Change the seller dropdown to one seller | Every number changes to that seller only | |
+| D7 | Sign in as a seller | Sees only own shop numbers; "Please check and approve" for own pending products; no other seller's name anywhere | |
+| D8 | Seller with checklist under 8/8 (owner view) | "seller checklist n/8 — documents missing" line, opens Sellers | |
 
 ## 2. Sellers, products and approval
 
@@ -40,6 +54,10 @@ Use two browsers (or one normal + one private window): **Browser A = team**, **B
 | P5 | Send approval link on WhatsApp → open on a phone → Approve | Receipt code shown; product turns "Approved" in Browser A within 30 s | |
 | P6 | Seller login → open product → Ask for changes with a note | Team sees "Changes asked" + note; Telegram message if bot is set | |
 | P7 | Seller login → Approve | Approved with code; ONE CLICK becomes available to the team | |
+
+| P8 | New product → Type of product "Clothing, sarees & footwear" (e.g. silk saree, 5.5 m) | No FSSAI or best-before asked; "Made of / material" instead of Ingredients; Amazon profit uses the fashion fee | |
+| P9 | Same saree with Blinkit switched on | Warning: quick-delivery apps mostly take daily-need items | |
+| P10 | Sellers → Add seller → What they sell "Silk sarees" | Hint "Not food — no FSSAI needed"; checklist FSSAI shows "Not needed" | |
 
 ## 2b. Seller onboarding checklist
 
