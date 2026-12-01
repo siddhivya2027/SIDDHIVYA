@@ -87,6 +87,8 @@ export interface LaunchProduct {
   jobs: Partial<Record<ChannelId, PublishJob>>;
   faq: { q: string; a: string }[];
   liveSince?: number;
+  /** Sent in by the seller from their own login — the team completes it. */
+  submitted?: { by: string; at: number; note: string };
   /** MANUAL: the town/area to win first and nearby places, comma separated (e.g. "Vijayawada, Benz Circle, Guntur"). */
   areas?: string;
   /** MANUAL: other names people type, incl. local language (e.g. "kaju barfi, కాజు కట్లి"). */

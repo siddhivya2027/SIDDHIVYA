@@ -1,6 +1,6 @@
 # SIDDHIVYA — QA report
 
-**Date run:** 28 Nov 2026 · **Build:** live version with manual backup + seller onboarding checklist · **Result: 65 of 65 automatic checks passed.**
+**Date run:** 28 Nov 2026 · **Build:** live version with manual backup + seller onboarding checklist, seller product upload, owner password reset · **Result: 68 of 68 automatic checks passed.**
 
 Run it yourself any time:
 
@@ -12,7 +12,7 @@ npm install && npm run qa
 
 | Area | Checks | What they prove |
 |---|---|---|
-| A — Logins, roles, API (with a test database) | 14 | First owner only once; wrong password and unknown email look the same; forged/expired cookies refused; sellers cannot see other sellers, cannot publish, cannot see keys, cannot add logins; switched-off login stops at once; keys stored locked and never sent back; seller approval writes to the database; morning job needs its secret; website leads saved |
+| A — Logins, roles, API (with a test database) | 17 | First owner only once; wrong password and unknown email look the same; forged/expired cookies refused; sellers cannot see other sellers, cannot publish, cannot see keys, cannot add logins; switched-off login stops at once; keys stored locked and never sent back; seller approval writes to the database; morning job needs its secret; website leads saved; sellers can send products with photos (checked: own shop only, price ≤ MRP, real images, max 6); owner password reset only with the Vercel code |
 | E — Product engine | 16 | Listing for all 10 channels; titles within each app's limit; stock split never more than total; edited text never overwritten; profit after fees; ready-check blocks (no name, price, photo, stock, FSSAI, price above MRP, expired FSSAI); 6-month FSSAI warning; captions; FAQ; JSON-LD; AI summary; 5 search scores; ad budget; manual hashtags |
 | M — Manual backup | 10 | Local words from town + nearby places + Telugu names; Amazon search terms always under 250 bytes and without brand/title words; your typed keywords replace automatic ones and can be cleared; "customers not coming" rule; playbook complete with no blank values |
 | O — Orders, money, files | 10 | Hand orders (direct = paid same day; app = app's payout days); stock sold counts hand orders; settlement CSV import (quotes, commas, bad rows, missing payout column); CSV safety; Meesho/quick-app upload sheets; Google Merchant feed |
@@ -48,6 +48,9 @@ npm install && npm run qa
 ✔ A12 switched-off login stops working at once; owner can't be switched off by a manager
 ✔ A13 morning job: refuses without the secret; runs and sends nothing when Telegram is off
 ✔ A14 website leads are saved to the database
+✔ A15 seller sends a new product with photos; it lands with the team as a draft
+✔ A16 seller submissions are checked: price ≤ MRP, real images only, max 6, team can't use it
+✔ A17 owner reset: off without the code; wrong code or non-owner refused; right code works
 ✔ E01 listing written for every channel
 ✔ E02 titles: brand + name + size, within each channel's limit
 ✔ E03 stock split: quick apps off by default, all stock on marketplaces
@@ -99,12 +102,12 @@ npm install && npm run qa
 ✔ S05 approval link: signed, can't be changed, expires
 ✔ S06 approval receipt code proves the decision came through the server
 ✔ S07 sellers can never read setup (FSSAI/GST/phone), playbook, settings, leads or logs
-ℹ tests 65
+ℹ tests 68
 ℹ suites 0
-ℹ pass 65
+ℹ pass 68
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1475.89901
+ℹ duration_ms 1473.235524
 ```

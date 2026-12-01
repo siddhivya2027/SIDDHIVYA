@@ -12,6 +12,7 @@ import { SearchCard } from "@/components/launch/search-card";
 import { ManualKeywordsCard } from "@/components/launch/manual-keywords";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
 import { inr } from "@/lib/format";
+import { fmtDateTime } from "@/lib/dates";
 import { isSellerLogin } from "@/lib/live/auth-client";
 import { SellerProductView } from "@/components/live/seller-product";
 import { useStore } from "@/lib/store";
@@ -42,6 +43,7 @@ export default function LaunchProductPage() {
         <Badge tone={APPROVAL[p.approval.state].tone}>{APPROVAL[p.approval.state].label}</Badge>
         <Button variant="ghost" size="sm" className="ml-auto" onClick={remove}><Trash2 />Delete</Button>
       </div>
+      {p.submitted && <p className="mb-4 rounded-lg border border-ai/30 bg-ai-soft px-4 py-2.5 text-[13px]"><b>Sent by the seller</b> ({p.submitted.by}, {fmtDateTime(p.submitted.at)}){p.submitted.note ? ` — "${p.submitted.note}"` : ""}. Check the details, fill the rest, then send it back for approval in step 8.</p>}
       <nav aria-label="Steps" className="scroll-thin sticky top-0 z-10 -mx-1 mb-4 flex gap-1 overflow-x-auto bg-bg/90 px-1 py-2 backdrop-blur">
         {STEPS.map(([href, label], i) => <a key={href} href={href} className="rounded-full border border-line bg-surface px-3 py-1 text-[12.5px] font-medium whitespace-nowrap text-muted hover:text-ink">{i + 1}. {label}</a>)}
       </nav>

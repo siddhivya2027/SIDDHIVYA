@@ -179,3 +179,45 @@ test("A14 website leads are saved to the database", async () => {
   assert.ok(r.status < 300, `status ${r.status}: ${await r.clone().text()}`);
   assert.equal((await db.doc.findMany({ where: { kind: "lead" } })).length, before + 1);
 });
+
+const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==";
+const product = (o: Record<string, unknown> = {}) => ({ name: "Badam Halwa", size: "500 g", price: 450, mrp: 500, stock: 40, ingredients: "Almond, ghee, sugar", note: "Diwali stock", photos: [{ src: PNG, w: 1, h: 1 }], ...o });
+
+test("A15 seller sends a new product with photos; it lands with the team as a draft", async () => {
+  const { POST } = await import("@/app/api/v1/launch/submit/route");
+  const r = await R<{ launch: { id: string; clientId: string; brand: string; submitted: { by: string }; approval: { state: string }; listings: unknown[]; photos: unknown[] } }>(POST(req("/s", { cookie: seller, body: product() })));
+  assert.equal(r.status, 200);
+  const l = r.body.launch;
+  assert.equal(l.clientId, "seller-1", "always the seller's own shop");
+  assert.equal(l.submitted.by, "Lakshmi"); assert.equal(l.approval.state, "not_sent");
+  assert.ok(l.listings.length >= 10, "listings written for every app"); assert.equal(l.photos.length, 1);
+  const doc = await db.doc.findUnique({ where: { kind_id: { kind: "launch", id: l.id } } });
+  assert.ok(doc, "saved in the database"); assert.equal(doc!.clientId, "seller-1");
+});
+
+test("A16 seller submissions are checked: price ≤ MRP, real images only, max 6, team can't use it", async () => {
+  const { POST } = await import("@/app/api/v1/launch/submit/route");
+  assert.equal((await POST(req("/s", { cookie: seller, body: product({ price: 600 }) }))).status, 422);
+  assert.equal((await POST(req("/s", { cookie: seller, body: product({ photos: [{ src: "data:text/html;base64,PHNjcmlwdD4=", w: 1, h: 1 }] }) }))).status, 422);
+  assert.equal((await POST(req("/s", { cookie: seller, body: product({ photos: Array(7).fill({ src: PNG, w: 1, h: 1 }) }) }))).status, 422);
+  assert.equal((await POST(req("/s", { cookie: seller, body: product({ photos: [] }) }))).status, 422);
+  assert.equal((await POST(req("/s", { cookie: manager, body: product() }))).status, 403);
+  assert.equal((await POST(req("/s", { body: product() }))).status, 401);
+});
+
+test("A17 owner reset: off without the code; wrong code or non-owner refused; right code works", async () => {
+  const { POST } = await import("@/app/api/auth/reset-owner/route");
+  const { POST: login } = await import("@/app/api/auth/login/route");
+  const body = (o: Record<string, unknown> = {}) => ({ email: "siddhivya2027@gmail.com", code: "reset-code-0123456789", password: "brand-new-password-1", ...o });
+  delete process.env.OWNER_RESET_CODE;
+  assert.equal((await POST(req("/r", { body: body() }))).status, 403, "switched off");
+  process.env.OWNER_RESET_CODE = "short";
+  assert.equal((await POST(req("/r", { body: body({ code: "short" }) }))).status, 403, "too-short code never works");
+  process.env.OWNER_RESET_CODE = "reset-code-0123456789";
+  assert.equal((await POST(req("/r", { body: body({ code: "reset-code-WRONG-6789" }) }))).status, 401);
+  assert.equal((await POST(req("/r", { body: body({ email: "shalini@example.com" }) }))).status, 401, "only the owner");
+  assert.equal((await POST(req("/r", { body: body() }))).status, 200);
+  assert.equal((await login(req("/l", { body: { email: "siddhivya2027@gmail.com", password: "a-strong-password-1" } }))).status, 401, "old password stops working");
+  assert.equal((await login(req("/l", { body: { email: "siddhivya2027@gmail.com", password: "brand-new-password-1" } }))).status, 200);
+  delete process.env.OWNER_RESET_CODE;
+});

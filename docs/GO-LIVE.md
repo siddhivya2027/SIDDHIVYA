@@ -81,13 +81,24 @@ Every day at 8:00 am India time it fetches new Amazon orders for every seller an
 
 ---
 
+## If the owner forgets the password
+
+```text
+1. Vercel → siddhivya → Settings → Environment Variables → add OWNER_RESET_CODE = any 16+ random characters → Save
+2. Deployments → top deployment → ⋯ → Redeploy
+3. Open /login → Forgot password? → I am the owner → owner email + that code + new password
+4. Sign in, then DELETE OWNER_RESET_CODE in Vercel and Redeploy again
+```
+
+Team members and sellers who forget: the owner opens Team & logins → New password.
+
 ### What each login can do
 
 | Login | Sees | Can do |
 |---|---|---|
 | Owner | Everything | Everything, add/stop team logins |
 | Team member | All sellers | Add products, send approvals, ONE CLICK publish, save keys, import settlements |
-| Seller | Only their own products and orders | Approve or ask for changes; see prices, what they keep, where it's live, orders |
+| Seller | Only their own products and orders | Send a new product with photos; approve or ask for changes; see prices, what they keep, where it's live, orders |
 
 ### Honest limits
 

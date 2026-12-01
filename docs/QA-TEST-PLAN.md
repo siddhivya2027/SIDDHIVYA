@@ -25,6 +25,9 @@ Use two browsers (or one normal + one private window): **Browser A = team**, **B
 | L6 | As the seller, type `/team`, `/sellers`, `/channels`, `/manual` in the address bar | Sent back to "My products" every time | |
 | L7 | Team & logins → Switch off the seller's login, then refresh Browser B | Seller is signed out at once | |
 | L8 | Account menu → Sign out, then press Back | Login page, no data visible | |
+| L9 | /login → Forgot password? (no reset code set) → I am the owner | "Owner reset is switched off" | |
+| L10 | Add OWNER_RESET_CODE in Vercel, redeploy, reset the owner password, sign in, then remove the code | New password works; old one doesn't | |
+| L11 | Seller login → Send a new product → name, price, MRP, stock, 3 photos → Send | Appears in "My products"; team sees it with "From seller" badge + Telegram message | |
 
 ## 2. Sellers, products and approval
 

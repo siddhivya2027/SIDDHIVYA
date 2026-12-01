@@ -16,6 +16,7 @@ export function LiveLogin() {
   const [password, setPassword] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState("");
+  const [forgot, setForgot] = React.useState(false);
   React.useEffect(() => { void fetchMe().then((m) => { if (m.user) router.replace("/launch"); else setMe(m); }); }, [router]);
   const setup = !!me?.setupNeeded;
   const go = async (e: React.FormEvent) => {
@@ -45,10 +46,55 @@ export function LiveLogin() {
             </div>
             {err && <p className="mt-3 text-[13px] text-neg">{err}</p>}
             <Button type="submit" variant="primary" className="mt-5 h-10 w-full" disabled={busy}>{setup ? <LockKeyhole /> : <ArrowRight />}{busy ? "Please wait…" : setup ? "Create owner account" : "Sign in"}</Button>
+            {!setup && <button type="button" onClick={() => setForgot(true)} className="mt-3 w-full text-center text-[12.5px] text-muted hover:text-ink">Forgot password?</button>}
           </>
         )}
         {BRAND_DEFAULTS.poweredBy.name && <p className="mt-6 text-center text-[11.5px] text-faint">Technology by {BRAND_DEFAULTS.poweredBy.name}</p>}
       </form>
+      {forgot && <ForgotPassword onClose={() => setForgot(false)} />}
     </main>
+  );
+}
+
+/** Team and sellers: the owner gives a new password. Owner: uses the one-time OWNER_RESET_CODE set in Vercel. */
+function ForgotPassword({ onClose }: { onClose: () => void }) {
+  const [owner, setOwner] = React.useState(false);
+  const [email, setEmail] = React.useState("");
+  const [code, setCode] = React.useState("");
+  const [pw, setPw] = React.useState("");
+  const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = React.useState(false);
+  const reset = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy(true); setMsg(null);
+    try {
+      const r = await fetch("/api/auth/reset-owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, code, password: pw }) });
+      const j = (await r.json()) as { error?: string };
+      setMsg(r.ok ? { ok: true, text: "Password changed. Sign in with the new password — then remove OWNER_RESET_CODE from Vercel and redeploy." } : { ok: false, text: j.error || "Could not reset." });
+    } finally { setBusy(false); }
+  };
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-card">
+        <h2 className="text-[18px] font-semibold">Forgot password</h2>
+        {!owner ? (
+          <>
+            <p className="mt-2 text-[13.5px] text-muted"><b>Team member or seller?</b> Ask the agency owner. They open <i>Team &amp; logins</i> → <i>New password</i> and send you a temporary password on WhatsApp.</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button onClick={onClose}>Close</Button>
+              <Button variant="ghost" onClick={() => setOwner(true)}>I am the owner</Button>
+            </div>
+          </>
+        ) : (
+          <form onSubmit={reset} className="mt-2 space-y-3">
+            <p className="text-[13px] text-muted">Add <code>OWNER_RESET_CODE</code> (16+ characters) in Vercel → Settings → Environment Variables, redeploy, then enter it here.</p>
+            <Field label="Owner email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></Field>
+            <Field label="Reset code"><Input value={code} onChange={(e) => setCode(e.target.value)} required autoComplete="off" /></Field>
+            <Field label="New password (10+ characters)"><Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} required minLength={10} autoComplete="new-password" /></Field>
+            {msg && <p className={`text-[13px] ${msg.ok ? "text-pos" : "text-neg"}`}>{msg.text}</p>}
+            <div className="flex gap-2"><Button type="button" onClick={onClose}>Close</Button><Button type="submit" variant="primary" disabled={busy}>{busy ? "Please wait…" : "Set new password"}</Button></div>
+          </form>
+        )}
+      </div>
+    </div>
   );
 }

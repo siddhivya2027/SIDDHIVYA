@@ -64,7 +64,7 @@ export function SellerProductView({ p }: { p: LaunchProduct }) {
         {ads > 0 && <p className="px-5 py-3 text-[12.5px] text-muted">Ads planned: {inr(ads)} a day for {p.ads.days} days.</p>}
       </Card>
       <Card>
-        <CardHeader title="Your approval" subtitle="Nothing goes live until you approve." />
+        <CardHeader title="Your approval" subtitle={p.submitted && p.approval.state === "not_sent" ? "You sent this product. The team is preparing the listings — you will get a message when it is ready to approve." : "Nothing goes live until you approve."} />
         <div className="space-y-3 px-5 pb-5">
           {p.approval.decidedAt && <p className="text-[13px] text-muted">Last decision: <b>{APPROVAL[p.approval.state].label}</b> on {fmtDateTime(p.approval.decidedAt)}{p.approval.receipt ? ` · code ${p.approval.receipt}` : ""}{p.approval.note ? ` · "${p.approval.note}"` : ""}</p>}
           <Field label="Anything to change? (only needed if you are asking for changes)"><Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Make the Amazon price Rs 349" /></Field>

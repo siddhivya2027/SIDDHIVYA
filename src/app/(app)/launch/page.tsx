@@ -1,6 +1,7 @@
 "use client";
-import { Plus, Rocket } from "lucide-react";
+import { Plus, Rocket, Send } from "lucide-react";
 import Link from "next/link";
+import * as React from "react";
 import { useRouter } from "next/navigation";
 import { MetricCard, PageHeader } from "@/components/shared";
 import { APPROVAL, ChannelDots, PhotoThumb } from "@/components/launch/bits";
@@ -12,6 +13,7 @@ import { newLaunch, writeListings } from "@/lib/launch/engine";
 import { liveCount, saveLaunch, useSellers } from "@/lib/launch/state";
 import { newId, useStore } from "@/lib/store";
 import { isSellerLogin } from "@/lib/live/auth-client";
+import { SellerSubmit } from "@/components/live/seller-submit";
 
 export default function LaunchListPage() {
   const launches = useStore((s) => s.launches);
@@ -19,6 +21,7 @@ export default function LaunchListPage() {
   const sellers = useSellers();
   const router = useRouter();
   const sellerLogin = isSellerLogin(useStore((s) => s.session));
+  const [submitOpen, setSubmitOpen] = React.useState(false);
   const sellerName = (id: string) => sellers.find((c) => c.id === id)?.name ?? "Seller";
   const create = () => {
     if (!clientId || !sellers.some((c) => c.id === clientId)) { router.push("/sellers"); return; }
@@ -34,7 +37,7 @@ export default function LaunchListPage() {
       <PageHeader
         title={sellerLogin ? "My products" : "One-Click Launch"}
         description={sellerLogin ? "Your products, the price on every app and where they are live. Open one to approve it." : "Add a product once. SIDDHIVYA writes the listing for every app, makes the post image, checks profit after fees, gets the seller's approval on his phone — then one click sends it everywhere."}
-        actions={sellerLogin ? undefined : <Button variant="primary" onClick={create}><Plus />New product</Button>}
+        actions={sellerLogin ? <Button variant="primary" onClick={() => setSubmitOpen(true)}><Send />Send a new product</Button> : <Button variant="primary" onClick={create}><Plus />New product</Button>}
       />
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricCard label="Products" value={String(launches.length)} />
@@ -45,7 +48,7 @@ export default function LaunchListPage() {
       <Card>
         <CardHeader title="Products" subtitle={`${CHANNELS.length} channels: Amazon, Flipkart, Meesho, Blinkit, Zepto, Swiggy Instamart, Facebook, Instagram, WhatsApp, Google & AI search`} />
         {launches.length === 0 ? (
-          <EmptyState icon={<Rocket />} title="No products yet" body={sellerLogin ? "The agency team will add your products here. You will get a message to approve each one." : "Start with one product — for example a 250 g box of Kaju Katli — and see it go everywhere with one click."} action={sellerLogin ? undefined : <Button variant="primary" onClick={create}><Plus />Add the first product</Button>} />
+          <EmptyState icon={<Rocket />} title="No products yet" body={sellerLogin ? "Send your first product with photos — the team writes the listings for every app and sends it back for your approval." : "Start with one product — for example a 250 g box of Kaju Katli — and see it go everywhere with one click."} action={sellerLogin ? <Button variant="primary" onClick={() => setSubmitOpen(true)}><Send />Send a new product</Button> : <Button variant="primary" onClick={create}><Plus />Add the first product</Button>} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-left text-[13px]">
@@ -55,7 +58,7 @@ export default function LaunchListPage() {
               <tbody className="divide-y divide-line">
                 {launches.map((p) => (
                   <tr key={p.id} className="cursor-pointer hover:bg-raised/60" onClick={() => router.push(`/launch/${p.id}`)}>
-                    <td className="px-4 py-2.5"><Link href={`/launch/${p.id}`} className="flex items-center gap-2.5 font-medium" onClick={(e) => e.stopPropagation()}><PhotoThumb p={p} size={36} /><span>{p.name || "Untitled product"}<span className="block text-[11.5px] font-normal text-faint">{p.brand} · {p.size}</span></span></Link></td>
+                    <td className="px-4 py-2.5"><Link href={`/launch/${p.id}`} className="flex items-center gap-2.5 font-medium" onClick={(e) => e.stopPropagation()}><PhotoThumb p={p} size={36} /><span>{p.name || "Untitled product"}{p.submitted && <Badge tone="ai" className="ml-1.5">From seller</Badge>}<span className="block text-[11.5px] font-normal text-faint">{p.brand} · {p.size}</span></span></Link></td>
                     <td className="px-4 py-2.5">{sellerName(p.clientId)}</td>
                     <td className="tnum px-4 py-2.5">{p.price ? inr(p.price) : "—"}</td>
                     <td className="tnum px-4 py-2.5">{p.stock}</td>
@@ -69,6 +72,7 @@ export default function LaunchListPage() {
           </div>
         )}
       </Card>
+      {sellerLogin && <SellerSubmit open={submitOpen} onClose={() => setSubmitOpen(false)} />}
     </>
   );
 }
