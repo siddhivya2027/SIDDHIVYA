@@ -82,11 +82,11 @@ function ServicesMenu({ menu }: { menu: Menu }) {
   );
 }
 
-/** "Seller login" with a slowly moving rainbow ring, so sellers find it at once. */
+/** "Login" with a slowly moving rainbow ring. Inside, people choose Seller or Super admin / Team. */
 export function RainbowLogin({ className }: { className?: string }) {
   return (
     <Link href="/login" className={cn("rainbow-ring relative h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold whitespace-nowrap", className)}>
-      <span className="rainbow-text">Seller login</span>
+      <span className="rainbow-text">Login</span>
     </Link>
   );
 }
@@ -159,7 +159,8 @@ export function SiteFooter() {
           <FL href="#platform">Your seller dashboard</FL>
           <FL href="#pricing">Plans</FL>
           <FL href="#faq">Questions</FL>
-          <FL href="/login">Seller login</FL>
+          <FL href="/login?as=seller">Seller login</FL>
+          <FL href="/login?as=admin">Super admin / team login</FL>
         </FootCol>
         <FootCol title="Contact">
           {SITE.contact.phones.map((p) => <li key={p}><a href={telHref(p)} className="inline-flex items-center gap-2 hover:text-ink"><Phone className="size-4 text-faint" />{p}</a></li>)}

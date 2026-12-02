@@ -24,7 +24,7 @@ export function setJob(id: string, job: PublishJob) {
   patchLaunch(id, (p) => {
     const wasLive = p.jobs[job.channel]?.state === "live";
     const nowLive = job.state === "live" && !wasLive;
-    return { ...p, jobs: { ...p.jobs, [job.channel]: job }, approval: nowLive ? withEvent(p.approval, { kind: "live", note: `${CH[job.channel]?.label ?? job.channel} is live`, by: job.by }) : p.approval };
+    return { ...p, jobs: { ...p.jobs, [job.channel]: job }, approval: nowLive ? withEvent(p.approval, { kind: "live", note: job.manual ? `${CH[job.channel]?.label ?? job.channel}: marked posted by hand (SIDDHIVYA did not post it)` : `${CH[job.channel]?.label ?? job.channel} is live — posted by SIDDHIVYA`, by: job.by }) : p.approval };
   });
 }
 /** A person did this channel by hand (API down, no API, or listed in the portal). Counts as live everywhere. */

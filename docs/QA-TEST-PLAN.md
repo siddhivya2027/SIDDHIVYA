@@ -76,6 +76,12 @@ Use two browsers (or one normal + one private window): **Browser A = team**, **B
 | U11 | Reel maker with real Meta keys → Facebook Story | Posts directly; then Meta Ads popup | |
 | U12 | Round "S" button bottom-right inside the app → ask "where is the button to push manually" / seller: "when will I get money" | Correct answer with an Open button | |
 
+| U13 | Website → send an enquiry → open Website leads | Page opens (no "This page couldn't load"); the enquiry shows with name, phone and what they need | |
+| U14 | Bell (top bar, every page) | Red number = not seen. "Not seen" / "All" tabs. Click one → opens the page and it becomes "seen". "Mark all as seen" clears the number | |
+| U15 | Seller login → bell | Only their own products and orders — no leads, no other sellers | |
+| U16 | Reel maker → product not yet approved → any post button | Blocked: "The seller has not approved this product yet" | |
+| U17 | Step-by-step post → Mark posted without a link | Refused — the Instagram/Facebook post link is needed. With link: status shows "Live — marked by hand" | |
+
 ## 2b. Seller onboarding checklist
 
 | ID | Steps | Expected | ✔ |

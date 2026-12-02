@@ -38,3 +38,6 @@ export const EVENT_LABEL: Record<ApprovalEvent["kind"], string> = {
   changes: "Changes asked",
   live: "Sent live",
 };
+
+/** Title for one step; a post someone only marked as done is never called "Sent live". */
+export const eventLabel = (e: Pick<ApprovalEvent, "kind" | "note">) => (e.kind === "live" && /by hand/i.test(e.note ?? "") ? "Marked live by hand" : EVENT_LABEL[e.kind]);

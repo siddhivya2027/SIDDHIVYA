@@ -18,6 +18,7 @@ import { TOUR } from "./nav";
 import { ChangePassword } from "@/components/live/live-gate";
 import { liveSignOut } from "@/lib/live/auth-client";
 import { LIVE } from "@/lib/live/mode";
+import { LiveBell } from "./live-bell";
 
 const MP_OPTIONS: { value: MarketplaceFilter; label: string }[] = [{ value: "all", label: "All" }, { value: "amazon", label: "Amazon" }, { value: "flipkart", label: "Flipkart" }];
 
@@ -131,6 +132,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
         <Button variant="ghost" size="icon" className="lg:hidden" onClick={onMenu} aria-label="Open navigation"><MenuIcon /></Button>
         <Badge tone="pos" className="px-2 py-1 font-semibold tracking-wide">LIVE</Badge>
         <div className="ml-auto flex items-center gap-1">
+          <LiveBell />
           <Button variant="ghost" size="icon" aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={() => set({ theme: theme === "dark" ? "light" : "dark" })}>{theme === "dark" ? <Sun /> : <Moon />}</Button>
           <Menu>
             <MenuTrigger asChild>

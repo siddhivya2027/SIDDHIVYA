@@ -2,10 +2,8 @@ import { CH } from "./channels";
 import { patchLaunch, setJob } from "./state";
 import type { LaunchProduct, PostTarget, SocialPost } from "./types";
 
-export const POST_LABEL: Record<PostTarget, string> = {
-  ig_reel: "Instagram Reel", ig_story: "Instagram Story", ig_post: "Instagram Post",
-  fb_reel: "Facebook Reel", fb_story: "Facebook Story", fb_post: "Facebook Post",
-};
+import { POST_LABEL } from "./post-labels";
+export { POST_LABEL };
 export const isInstagram = (t: PostTarget) => t.startsWith("ig_");
 export const isVideo = (t: PostTarget) => !t.endsWith("_post");
 

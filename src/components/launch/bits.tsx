@@ -14,9 +14,9 @@ export const JOB: Record<JobState, { label: string; tone: Tone; icon: React.Reac
   needs_connection: { label: "Not connected", tone: "warn", icon: <PlugZap /> },
   failed: { label: "Failed", tone: "neg", icon: <CircleAlert /> },
 };
-export function JobBadge({ state }: { state: JobState }) {
+export function JobBadge({ state, manual }: { state: JobState; manual?: boolean }) {
   const j = JOB[state];
-  return <Badge tone={j.tone}>{j.icon}{j.label}</Badge>;
+  return <Badge tone={j.tone}>{j.icon}{state === "live" && manual ? "Live — marked by hand" : j.label}</Badge>;
 }
 export const APPROVAL: Record<ApprovalState, { label: string; tone: Tone }> = {
   not_sent: { label: "Not sent to seller", tone: "neutral" },

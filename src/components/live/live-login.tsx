@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, ShieldCheck, Store } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { BrandMark } from "@/components/shell/sidebar";
@@ -7,7 +7,9 @@ import { Button, Field, Input } from "@/components/ui";
 import { BRAND_DEFAULTS } from "@/config/brand";
 import { fetchMe, type Me } from "@/lib/live/auth-client";
 
-/** Live sign-in. The first visit after connecting the database creates the owner account. */
+type LoginAs = "seller" | "admin";
+
+/** Live sign-in with a Seller / Super admin choice. The first visit after connecting the database creates the owner account. */
 export function LiveLogin() {
   const router = useRouter();
   const [me, setMe] = React.useState<Me | null>(null);
@@ -17,6 +19,8 @@ export function LiveLogin() {
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState("");
   const [forgot, setForgot] = React.useState(false);
+  const [as, setAs] = React.useState<LoginAs>("seller");
+  React.useEffect(() => { const q = new URLSearchParams(window.location.search).get("as"); if (q === "admin" || q === "seller") setAs(q); }, []);
   React.useEffect(() => { void fetchMe().then((m) => { if (m.user) router.replace("/dashboard"); else setMe(m); }); }, [router]);
   const setup = !!me?.setupNeeded;
   const go = async (e: React.FormEvent) => {
@@ -26,6 +30,15 @@ export function LiveLogin() {
       const r = await fetch(setup ? "/api/auth/setup" : "/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(setup ? { name, email, password } : { email, password }) });
       const j = (await r.json()) as { ok?: boolean; error?: string };
       if (!r.ok) throw new Error(j.error || "Could not sign in.");
+      if (!setup) {
+        // The password decides the account; the choice only checks the person picked the right door.
+        const m = await fetchMe();
+        const isSeller = m.user?.role === "seller";
+        if (m.user && isSeller !== (as === "seller")) {
+          setErr(isSeller ? "This is a seller account — opening the seller dashboard…" : "This is a team account — opening the team dashboard…");
+          await new Promise((res) => setTimeout(res, 1400));
+        }
+      }
       window.location.href = "/dashboard";
     } catch (x) { setErr(x instanceof Error ? x.message : "Could not sign in."); } finally { setBusy(false); }
   };
@@ -37,8 +50,20 @@ export function LiveLogin() {
           <p className="mt-6 rounded-lg bg-warn-soft p-3 text-[13px] text-warn">The database is not connected yet. In Vercel open the project → Storage → connect Neon, then redeploy.</p>
         ) : (
           <>
-            <h1 className="mt-6 text-[20px] font-semibold">{setup ? "Create the owner account" : "Sign in"}</h1>
-            <p className="mt-1 text-[13px] text-muted">{setup ? "This is the first sign-in. The owner can add the team and seller logins afterwards." : "Use the email and password the agency gave you."}</p>
+            {!setup && (
+              <div className="mt-6 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Who is signing in">
+                {([["seller", <Store key="s" className="size-5" />, "Seller", "Shop owner"], ["admin", <ShieldCheck key="a" className="size-5" />, "Super admin", "Agency team"]] as const).map(([k, icon, t, d]) => (
+                  <button key={k} type="button" role="radio" aria-checked={as === k} onClick={() => { setAs(k); setErr(""); }}
+                    className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition ${as === k ? "border-accent bg-accent-soft ring-2 ring-accent/30" : "border-line hover:bg-raised"}`}>
+                    <span className={as === k ? "text-accent" : "text-muted"}>{icon}</span>
+                    <span className="text-[14px] font-semibold">{t}</span>
+                    <span className="text-[11.5px] text-muted">{d}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <h1 className="mt-5 text-[20px] font-semibold">{setup ? "Create the owner account" : as === "seller" ? "Seller sign in" : "Super admin / team sign in"}</h1>
+            <p className="mt-1 text-[13px] text-muted">{setup ? "This is the first sign-in. The owner can add the team and seller logins afterwards." : as === "seller" ? "Use the email and password the agency sent you on WhatsApp." : "For Mr. Namachivayam, Mr. Britto and the agency team."}</p>
             <div className="mt-5 space-y-3">
               {setup && <Field label="Your name"><Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></Field>}
               <Field label="Email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></Field>
@@ -46,7 +71,9 @@ export function LiveLogin() {
             </div>
             {err && <p className="mt-3 text-[13px] text-neg">{err}</p>}
             <Button type="submit" variant="primary" className="mt-5 h-10 w-full" disabled={busy}>{setup ? <LockKeyhole /> : <ArrowRight />}{busy ? "Please wait…" : setup ? "Create owner account" : "Sign in"}</Button>
-            {!setup && <button type="button" onClick={() => setForgot(true)} className="mt-3 w-full text-center text-[12.5px] text-muted hover:text-ink">Forgot password?</button>}
+            {!setup && (as === "seller"
+              ? <p className="mt-3 text-center text-[12.5px] text-muted">Forgot password? Message the agency on WhatsApp — they send a new one.</p>
+              : <button type="button" onClick={() => setForgot(true)} className="mt-3 w-full text-center text-[12.5px] text-muted hover:text-ink">Forgot password?</button>)}
           </>
         )}
         {BRAND_DEFAULTS.poweredBy.name && <p className="mt-6 text-center text-[11.5px] text-faint">Technology by {BRAND_DEFAULTS.poweredBy.name}</p>}

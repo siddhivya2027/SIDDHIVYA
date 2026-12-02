@@ -56,7 +56,7 @@ export function SellerProductView({ p }: { p: LaunchProduct }) {
                   <td className="tnum px-4 py-2.5">{l.price ? inr(l.price) : "—"}</td>
                   <td className="tnum px-4 py-2.5">{l.stock || p.stock}</td>
                   <td className={`tnum px-4 py-2.5 ${f && f.profit < 0 ? "text-neg" : ""}`}>{f ? inr(f.profit) : "—"}{f && !CH[l.channel].fees && <span className="ml-1 text-[11px] text-faint">no app fee</span>}</td>
-                  <td className="px-4 py-2.5">{j ? <JobBadge state={j.state} /> : <span className="text-muted">Not sent yet</span>}{j?.url && <a href={j.url} target="_blank" rel="noreferrer" className="ml-2 text-[12px] text-accent">Open</a>}</td>
+                  <td className="px-4 py-2.5">{j ? <JobBadge state={j.state} manual={j.manual} /> : <span className="text-muted">Not sent yet</span>}{j?.url && <a href={j.url} target="_blank" rel="noreferrer" className="ml-2 text-[12px] text-accent">Open</a>}</td>
                 </tr>
               ); })}
             </tbody>

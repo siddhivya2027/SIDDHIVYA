@@ -28,8 +28,9 @@ export async function POST(request: Request) {
     return reply({ ok: false, error: "Some fields need attention.", fields }, 422);
   }
   const reference = newReference(parsed.data.kind);
-  if (hasDb()) await db().doc.create({ data: { kind: "lead", id: reference, data: { ...parsed.data, website: undefined, reference, at: Date.now() } as unknown as Prisma.InputJsonValue, updatedBy: "website" } }).catch(() => null);
   const alert = await sendLeadAlert(parsed.data, reference);
+  const now = Date.now();
+  if (hasDb()) await db().doc.create({ data: { kind: "lead", id: reference, data: { ...parsed.data, website: undefined, id: reference, reference, ts: now, at: now, alert } as unknown as Prisma.InputJsonValue, updatedBy: "website" } }).catch(() => null);
   return reply({ ok: true, reference, alert });
 }
 

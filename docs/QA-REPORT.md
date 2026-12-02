@@ -1,6 +1,6 @@
 # SIDDHIVYA — QA report
 
-**Date run:** 1 Dec 2026 · **Build:** live version with manual backup + seller onboarding checklist, seller product upload, owner password reset, real Dashboard, password eye icon, new website visuals, lotus logo, all product types (not only food), approval history, seller details, reel posting + Meta Ads boost, in-app help bot · **Result: 78 of 78 automatic checks passed.**
+**Date run:** 1 Dec 2026 · **Build:** live version with manual backup + seller onboarding checklist, seller product upload, owner password reset, real Dashboard, password eye icon, new website visuals, lotus logo, all product types (not only food), approval history, seller details, reel posting + Meta Ads boost, in-app help bot · **Result: 80 of 80 automatic checks passed.**
 
 Run it yourself any time:
 
@@ -102,9 +102,9 @@ npm install && npm run qa
 ✔ S05 approval link: signed, can't be changed, expires
 ✔ S06 approval receipt code proves the decision came through the server
 ✔ S07 sellers can never read setup (FSSAI/GST/phone), playbook, settings, leads or logs
-ℹ tests 78
+ℹ tests 80
 ℹ suites 0
-ℹ pass 78
+ℹ pass 80
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0

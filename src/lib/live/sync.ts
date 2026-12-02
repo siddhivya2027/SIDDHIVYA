@@ -9,6 +9,7 @@ import { toast } from "@/components/shared";
 import type { Client } from "@/lib/demo/types";
 import type { AlertLog, AlertRules, LaunchProduct, ManualOrder, OptIn, PlaybookState, SellerSetup, Settlement, VisibilityCheck } from "@/lib/launch/types";
 import { useStore, type SiteLead } from "@/lib/store";
+import { normalizeLead } from "@/lib/site/lead-normalize";
 
 type Kind = "launch" | "seller" | "setup" | "optin" | "settlement" | "visibility" | "settings" | "alertlog" | "lead" | "manualorder" | "playbook";
 interface Item { kind: Kind; id: string; clientId?: string | null; data: unknown }
@@ -93,7 +94,7 @@ export async function pull(): Promise<boolean> {
       alertLog: (by("alertlog") as AlertLog[]).sort((a, b) => b.ts - a.ts).slice(0, 200),
       manualOrders: by("manualorder") as ManualOrder[],
       playbook: by("playbook") as PlaybookState[],
-      siteLeads: (by("lead") as SiteLead[]).sort((a, b) => b.ts - a.ts),
+      siteLeads: docs.filter((d) => d.kind === "lead").map((d) => normalizeLead(d.data, d.id)).sort((a, b) => b.ts - a.ts),
       alertRules: rules ?? s.alertRules,
       clientId: s.clientId && (by("seller") as Client[]).some((c) => c.id === s.clientId) ? s.clientId : ((by("seller") as Client[])[0]?.id ?? ""),
     }));

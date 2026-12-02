@@ -2,7 +2,7 @@
 import { Check, Inbox, PencilLine, Rocket, Send } from "lucide-react";
 import * as React from "react";
 import { fmtDateTime } from "@/lib/dates";
-import { EVENT_LABEL } from "@/lib/launch/history";
+import { eventLabel } from "@/lib/launch/history";
 import type { ApprovalEvent, LaunchProduct } from "@/lib/launch/types";
 
 const ICON: Record<ApprovalEvent["kind"], React.ReactNode> = {
@@ -27,7 +27,7 @@ export function ApprovalTimeline({ p, title = "All updates so far" }: { p: Launc
         {h.map((e, i) => (
           <li key={`${e.at}-${i}`} className="relative">
             <span className={`absolute top-0 -left-[30px] flex size-5 items-center justify-center rounded-full ring-4 ring-surface ${TONE[e.kind]}`}>{ICON[e.kind]}</span>
-            <p className="text-[13px]"><b>{EVENT_LABEL[e.kind]}</b>{e.by ? <span className="text-muted"> · {e.by}</span> : null}{i === 0 && <span className="ml-1.5 rounded bg-raised px-1.5 py-0.5 text-[10.5px] font-semibold text-muted">LATEST</span>}</p>
+            <p className="text-[13px]"><b>{eventLabel(e)}</b>{e.by ? <span className="text-muted"> · {e.by}</span> : null}{i === 0 && <span className="ml-1.5 rounded bg-raised px-1.5 py-0.5 text-[10.5px] font-semibold text-muted">LATEST</span>}</p>
             <p className="text-[11.5px] text-faint">{fmtDateTime(e.at)}{e.receipt ? ` · code ${e.receipt}` : ""}</p>
             {e.note && <p className="mt-0.5 text-[12.5px]">“{e.note}”</p>}
             {e.changes && e.changes.length > 0 && (

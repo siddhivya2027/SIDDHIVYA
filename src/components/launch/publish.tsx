@@ -95,7 +95,7 @@ export function PublishCard({ p }: { p: LaunchProduct }) {
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold">{info.label}
                     {info.delivery === "api" ? <Badge tone={env?.configured ? "pos" : "neutral"}>{env ? (env.configured ? "Connected" : "Keys not added") : "Direct"}</Badge> : <Badge tone="warn">Upload file</Badge>}
-                    {j && <JobBadge state={j.state} />}
+                    {j && <JobBadge state={j.state} manual={j.manual} />}
                     {j?.manual && <Badge tone="ai">By hand</Badge>}
                   </p>
                   <p className="mt-0.5 text-[12.5px] text-muted">{j ? j.message : info.how}</p>

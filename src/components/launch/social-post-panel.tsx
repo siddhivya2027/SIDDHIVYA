@@ -26,6 +26,7 @@ export function SocialPostPanel({ p, video }: { p: LaunchProduct | undefined; vi
 
   const go = async (t: PostTarget) => {
     if (!p) { toast("Pick the product first (top of the page), so the post is saved and the seller's own Meta account is used.", "error"); return; }
+    if (p.approval.state !== "approved") { toast("The seller has not approved this product yet. Send it for approval first — nothing goes live before that.", "error"); return; }
     if (isVideo(t) && !video) { toast("Record the video first.", "error"); return; }
     if (!isVideo(t) && !p.photos.length) { toast("This product has no photo for a post.", "error"); return; }
     setBusy(t); setProgress("");
@@ -44,7 +45,11 @@ export function SocialPostPanel({ p, video }: { p: LaunchProduct | undefined; vi
 
   const markPosted = () => {
     if (!p || !hand) return;
-    const postId = recordPost(p.id, hand.t, { url: link.trim() || undefined, by: me, direct: false });
+    const url = link.trim();
+    if (!/^https:\/\/(www\.|m\.|business\.)?(instagram|facebook)\.com\//i.test(url) && !/^https:\/\/fb\.watch\//i.test(url)) {
+      toast("Paste the link of the post (from Instagram/Facebook → ⋯ → Copy link). It proves the post is really up.", "error"); return;
+    }
+    const postId = recordPost(p.id, hand.t, { url, by: me, direct: false });
     setHand(null); setLink("");
     setGate({ postId, t: hand.t });
   };
@@ -72,10 +77,11 @@ export function SocialPostPanel({ p, video }: { p: LaunchProduct | undefined; vi
         {video?.ext === "webm" && <Badge tone="warn">WebM — Meta needs MP4</Badge>}
       </div>
       {!p && <p className="text-[12px] text-warn">Pick the product at the top first — the seller's own Instagram / Facebook will be used.</p>}
+      {p && p.approval.state !== "approved" && <p className="text-[12px] text-warn">Waiting for the seller's approval — posting opens once they approve.</p>}
       {row("Instagram", <span className="size-2.5 rounded-full bg-[#c13584]" />, IG, "#c13584")}
       {row("Facebook", <span className="size-2.5 rounded-full bg-[#1877f2]" />, FB, "#1877f2")}
       {busy && <p className="text-[12px] text-muted">{progress || "Sending…"}</p>}
-      <p className="text-[11.5px] text-faint">Reel and Story use the video. Post uses the product's first photo with the caption. Green = already posted for this product. After every post you move it to Meta Ads.</p>
+      <p className="text-[11.5px] text-faint">With the seller's Meta keys, SIDDHIVYA posts it. Without keys you post it yourself and press "Mark posted" — it then shows as "marked by hand". Reel and Story use the video. Post uses the product's first photo with the caption. Green = already posted for this product. After every post you move it to Meta Ads.</p>
 
       <Modal open={!!hand} onOpenChange={(o) => { if (!o) setHand(null); }} title={hand ? `${POST_LABEL[hand.t]} — step by step` : ""} description={hand?.why}
         footer={<Button variant="primary" onClick={markPosted}><CheckCircle2 />I posted it — mark posted</Button>}>
@@ -89,7 +95,7 @@ export function SocialPostPanel({ p, video }: { p: LaunchProduct | undefined; vi
               <a href={steps.open.href} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-line text-[13px] font-medium hover:bg-raised"><ExternalLink className="size-4" />3 · {steps.open.label}</a>
             </div>
             <ol className="list-decimal space-y-1 pl-5">{steps.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-            <Field label="Link of the post (optional — paste after sharing)"><Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://www.instagram.com/reel/…" /></Field>
+            <Field label="Link of the post (needed) — after sharing: ⋯ → Copy link"><Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://www.instagram.com/reel/…" /></Field>
           </div>
         )}
       </Modal>

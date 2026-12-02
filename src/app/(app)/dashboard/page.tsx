@@ -16,7 +16,8 @@ import { isSellerLogin } from "@/lib/live/auth-client";
 import { LIVE } from "@/lib/live/mode";
 import { useLiveOrders } from "@/lib/live/orders";
 import { useStore } from "@/lib/store";
-import { EVENT_LABEL } from "@/lib/launch/history";
+import { eventLabel } from "@/lib/launch/history";
+import type { ApprovalEvent } from "@/lib/launch/types";
 import { fmtDateTime as when } from "@/lib/dates";
 import { Building2, Pencil } from "lucide-react";
 
@@ -220,7 +221,7 @@ function SellerDetails({ clientId, canEdit }: { clientId: string; canEdit: boole
 }
 
 /** Every approval step on every product, newest first. */
-function RecentUpdates({ products, sellerName, showSeller }: { products: { id: string; name: string; clientId: string; approval: { history?: { at: number; kind: keyof typeof EVENT_LABEL; by?: string; note?: string; changes?: string[] }[] } }[]; sellerName: (id: string) => string; showSeller: boolean }) {
+function RecentUpdates({ products, sellerName, showSeller }: { products: { id: string; name: string; clientId: string; approval: { history?: { at: number; kind: ApprovalEvent["kind"]; by?: string; note?: string; changes?: string[] }[] } }[]; sellerName: (id: string) => string; showSeller: boolean }) {
   const items = products.flatMap((p) => (p.approval.history ?? []).map((e) => ({ p, e }))).sort((a, b) => b.e.at - a.e.at).slice(0, 10);
   return (
     <Card className="mt-4">
@@ -229,7 +230,7 @@ function RecentUpdates({ products, sellerName, showSeller }: { products: { id: s
         <ul className="divide-y divide-line px-5 pb-3">
           {items.map(({ p, e }, i) => (
             <li key={`${p.id}-${e.at}-${i}`} className="py-2.5 text-[13px]">
-              <Link href={`/launch/${p.id}`} className="hover:underline"><b>{EVENT_LABEL[e.kind]}</b> · {p.name}{showSeller ? <span className="text-muted"> · {sellerName(p.clientId)}</span> : null}</Link>
+              <Link href={`/launch/${p.id}`} className="hover:underline"><b>{eventLabel(e)}</b> · {p.name}{showSeller ? <span className="text-muted"> · {sellerName(p.clientId)}</span> : null}</Link>
               <p className="text-[11.5px] text-faint">{when(e.at)}{e.by ? ` · ${e.by}` : ""}</p>
               {e.note && <p className="text-[12.5px]">“{e.note}”</p>}
               {e.changes && e.changes.length > 0 && <p className="text-[12.5px] text-muted">{e.changes.join(" · ")}</p>}
