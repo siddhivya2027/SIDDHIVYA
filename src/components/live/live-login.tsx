@@ -63,7 +63,7 @@ export function LiveLogin() {
               </div>
             )}
             <h1 className="mt-5 text-[20px] font-semibold">{setup ? "Create the owner account" : as === "seller" ? "Seller sign in" : "Super admin / team sign in"}</h1>
-            <p className="mt-1 text-[13px] text-muted">{setup ? "This is the first sign-in. The owner can add the team and seller logins afterwards." : as === "seller" ? "Use the email and password the agency sent you on WhatsApp." : "For Mr. Namachivayam, Mr. Britto and the agency team."}</p>
+            <p className="mt-1 text-[13px] text-muted">{setup ? "This is the first sign-in. The owner can add the team and seller logins afterwards." : as === "seller" ? "Use the email and password the agency sent you on WhatsApp." : "For the agency owner and team."}</p>
             <div className="mt-5 space-y-3">
               {setup && <Field label="Your name"><Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required /></Field>}
               <Field label="Email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></Field>

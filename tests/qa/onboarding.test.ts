@@ -12,7 +12,7 @@ test("C01 checklist has 8 items with unique ids, same list for website and softw
 });
 
 test("C02 a fully ready seller scores 8/8", () => {
-  const st = checklistStatus(full(), { email: "lakshmi@example.com", agencyPhones: AGENCY });
+  const st = checklistStatus(full(), { email: "seller@example.com", agencyPhones: AGENCY });
   assert.equal(doneCount(st), 8, JSON.stringify(st.filter((x) => !x.done)));
 });
 
@@ -53,8 +53,8 @@ test("C07 photos count from products, or the manual tick", () => {
 
 test("C08 WhatsApp message lists only what is missing and says accounts stay in the seller's name", () => {
   const st = checklistStatus(setup({ pan: "", bankVerified: false }), { email: "x@y.com" });
-  const m = checklistMessage("Lakshmi", st);
+  const m = checklistMessage("Shop Owner", st);
   assert.match(m, /PAN card/); assert.match(m, /Bank account/); assert.doesNotMatch(m, /1\. GST number/);
   assert.match(m, /YOUR name, YOUR mobile number/); assert.match(m, /no password sharing/);
-  assert.match(checklistMessage("Lakshmi", checklistStatus(full(), { email: "x@y.com" })), /Everything we need is ready/);
+  assert.match(checklistMessage("Shop Owner", checklistStatus(full(), { email: "x@y.com" })), /Everything we need is ready/);
 });

@@ -20,7 +20,7 @@ test("M02 Amazon search terms: under 250 bytes even with Telugu, no brand, no ti
   const k = keywordPack(p, "Vijayawada");
   assert.ok(bytes(k.amazonBackend) <= AMAZON_BACKEND_MAX, `${bytes(k.amazonBackend)} bytes`);
   const words = k.amazonBackend.split(" ");
-  for (const w of ["sri", "lakshmi", "sweets", "kaju", "katli"]) assert.ok(!words.includes(w), `"${w}" should not be repeated`);
+  for (const w of ["madurai", "sweets", "kaju", "katli"]) assert.ok(!words.includes(w), `"${w}" should not be repeated`);
   assert.ok(words.includes("vijayawada"));
   assert.equal(new Set(words).size, words.length, "no repeated words");
 });
@@ -65,7 +65,7 @@ test("M07 sales health ignores orders older than 7 days and future-dated ones", 
 });
 
 test("M08 playbook: unique steps, every group filled, every step has steps to follow", () => {
-  const t = playbookTasks(local(), { sellerName: "Sri Lakshmi Sweets", city: "Vijayawada", phone: "919876543210", where: ["Amazon", "Flipkart"] });
+  const t = playbookTasks(local(), { sellerName: "Madurai Sweets", city: "Vijayawada", phone: "919876543210", where: ["Amazon", "Flipkart"] });
   assert.equal(new Set(t.map((x) => x.id)).size, t.length);
   for (const g of GROUPS) assert.ok(t.some((x) => x.group === g), `group ${g}`);
   for (const x of t) assert.ok(x.steps.length >= 2, `${x.id} has steps`);
@@ -73,7 +73,7 @@ test("M08 playbook: unique steps, every group filled, every step has steps to fo
 
 test("M09 playbook messages carry the product, town, price and order places", () => {
   const p = local();
-  const t = playbookTasks(p, { sellerName: "Sri Lakshmi Sweets", city: "Vijayawada", phone: "919876543210", where: ["Amazon", "Flipkart"] });
+  const t = playbookTasks(p, { sellerName: "Madurai Sweets", city: "Vijayawada", phone: "919876543210", where: ["Amazon", "Flipkart"] });
   const wa = t.find((x) => x.id === "wa-broadcast")!.copy!;
   assert.match(wa, /Kaju Katli/); assert.match(wa, /Rs 320/); assert.match(wa, /Amazon, Flipkart/); assert.match(wa, /wa\.me\/919876543210/); assert.match(wa, /STOP/);
   assert.match(t.find((x) => x.id === "gbp")!.copy!, /Vijayawada/);

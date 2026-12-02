@@ -30,7 +30,7 @@ export function ProductForm({ p }: { p: LaunchProduct }) {
             {sellers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
         </Field>
-        <Field label="Brand name (as on the box)"><Input value={p.brand} onChange={(e) => set("brand", e.target.value)} placeholder="Kanchi Silks / Sri Lakshmi Sweets" /></Field>
+        <Field label="Brand name (as on the box)"><Input value={p.brand} onChange={(e) => set("brand", e.target.value)} placeholder="Kanchi Silks / Madurai Sweets" /></Field>
         <Field label="Product name"><Input value={p.name} onChange={(e) => set("name", e.target.value)} placeholder="Soft silk saree / Kaju Katli" /></Field>
         <Field label="Type of product">
           <Select value={p.category} onChange={(e) => set("category", e.target.value as FoodCategory)}>

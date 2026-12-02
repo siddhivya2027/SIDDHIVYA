@@ -149,13 +149,13 @@ function build(clientId: string, today: string): Dataset {
   const H = 3600_000;
   const act: [number, ActivityItem["kind"], string, string][] = [
     [2, "data", "Demo dataset refreshed through " + lastDate, "System"],
-    [5, "campaign", `Budget reviewed on "${campaigns[0].name}"`, "Sneha Kulkarni"],
+    [5, "campaign", `Budget reviewed on "${campaigns[0].name}"`, "Performance Marketer"],
     [9, "inventory", `Low-stock alert raised for ${products[9].name}`, "System"],
-    [22, "report", "Weekly advertising report generated", "Karthik Iyer"],
-    [27, "creative", "Creative template library updated", "Divya Nair"],
-    [31, "campaign", `"${campaigns[11].name}" paused after ROAS review`, "Sneha Kulkarni"],
-    [49, "team", `Imran Sheikh assigned to ${client.name}`, "Ananya Rao"],
-    [74, "report", "Monthly marketplace summary shared with client", "Rohit Menon"],
+    [22, "report", "Weekly advertising report generated", "Data Analyst"],
+    [27, "creative", "Creative template library updated", "Creative Designer"],
+    [31, "campaign", `"${campaigns[11].name}" paused after ROAS review`, "Performance Marketer"],
+    [49, "team", `Marketplace Specialist assigned to ${client.name}`, "Agency Admin"],
+    [74, "report", "Monthly marketplace summary shared with client", "Account Manager"],
   ];
   const activity = act.map(([h, kind, text, actor], i) => ({ id: `${client.id}-a${i}`, ts: now - h * H, kind, text, actor }));
 

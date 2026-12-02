@@ -6,7 +6,7 @@ export const DAY = 86400000;
 
 export function kaju(over: Partial<LaunchProduct> = {}): LaunchProduct {
   const p: LaunchProduct = {
-    ...newLaunch("L1", "seller-1", "Sri Lakshmi Sweets"),
+    ...newLaunch("L1", "seller-1", "Madurai Sweets"),
     category: "sweets", name: "Kaju Katli", size: "250 g", weightGrams: 300, price: 320, mrp: 360, cost: 150, gstPct: 0.05, stock: 100, shelfLifeDays: 30,
     sku: "SLS-KAJU-250G", ingredients: "Cashew nuts, sugar, ghee, edible silver leaf",
     story: "Handmade every morning in a family sweet shop near Vijayawada, using whole cashews and pure ghee — no colours, no preservatives.",

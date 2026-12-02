@@ -42,7 +42,7 @@ test("S04 seller keys locked with AES-256-GCM; tampering or a wrong key fails", 
   process.env.TOKEN_ENCRYPTION_KEY = keep;
 });
 
-const sum = (o: Partial<ApprovalSummary> = {}): ApprovalSummary => ({ v: 1, lid: "L1", seller: "Sri Lakshmi Sweets", agency: "SIDDHIVYA", agencyPhone: "91", product: "Kaju Katli", size: "250 g", price: 320, stock: 100, channels: [], adsPerDay: 500, exp: Date.now() + 86400000, ...o });
+const sum = (o: Partial<ApprovalSummary> = {}): ApprovalSummary => ({ v: 1, lid: "L1", seller: "Madurai Sweets", agency: "SIDDHIVYA", agencyPhone: "91", product: "Kaju Katli", size: "250 g", price: 320, stock: 100, channels: [], adsPerDay: 500, exp: Date.now() + 86400000, ...o });
 
 test("S05 approval link: signed, can't be changed, expires", () => {
   const t = signSummary(sum());

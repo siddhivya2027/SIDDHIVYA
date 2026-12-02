@@ -32,30 +32,34 @@ export async function notifyTelegram(text: string, chatId?: string) {
   }
 }
 
+/** The upload file(s) for one app, downloaded only when the person presses Download. */
+export function downloadChannelFiles(p: LaunchProduct, channel: ChannelId, opts: { city: string; siteUrl: string; photos?: boolean }) {
+  if (channel === "google") {
+    download(merchantFeed([p], opts.siteUrl), `${p.sku || p.id}-google-merchant-feed.tsv`, "text/tab-separated-values");
+    download(searchPack(p, opts.city, opts.siteUrl), `${p.sku || p.id}-search-pack.txt`);
+    return;
+  }
+  const sheet = channelSheet(p, channel, useStore.getState().sellerSetup[p.clientId]);
+  download(sheet.csv, sheet.name, "text/csv");
+  if (opts.photos) downloadPhotos(p);
+}
+
 export async function publishEverywhere(p: LaunchProduct, opts: { simulate: boolean; city: string; siteUrl: string; only?: ChannelId[] }) {
   const st = useStore.getState();
-  const setup = st.sellerSetup[p.clientId];
   const recipients = st.optIns.filter((o) => o.clientId === p.clientId).map((o) => ({ name: o.name, phone: o.phone }));
   const where = marketplaceNames(p);
   const image = p.banner || p.photos[0]?.src;
   const targets = p.listings.filter((l) => l.enabled && (!opts.only || opts.only.includes(l.channel)));
-  let photosDone = false;
 
   for (const l of targets) {
     const info = CH[l.channel];
     setJob(p.id, job(l.channel, "sending", "Sending…"));
     await wait(250);
     if (info.delivery === "sheet") {
-      if (l.channel === "google") {
-        download(merchantFeed([p], opts.siteUrl), `${p.sku || p.id}-google-merchant-feed.tsv`, "text/tab-separated-values");
-        download(searchPack(p, opts.city, opts.siteUrl), `${p.sku || p.id}-search-pack.txt`);
-        setJob(p.id, job(l.channel, "needs_upload", "Feed and search pack downloaded. Upload the feed in Merchant Center and add the search pack to the seller's page."));
-      } else {
-        const sheet = channelSheet(p, l.channel, setup);
-        download(sheet.csv, sheet.name, "text/csv");
-        if (!photosDone) { downloadPhotos(p); photosDone = true; }
-        setJob(p.id, job(l.channel, "needs_upload", `${info.label} upload sheet and photos downloaded. Upload them in the ${info.label} portal, then mark it uploaded.`));
-      }
+      // Nothing is downloaded by itself: the row gets a "Download file" button.
+      setJob(p.id, job(l.channel, "needs_upload", l.channel === "google"
+        ? "Upload file ready (no direct connection). Press Download file → upload the feed in Google Merchant Center → Mark uploaded."
+        : `Upload file ready (${info.label} has no direct connection). Press Download file → upload it in the ${info.label} seller portal → Mark uploaded.`));
       continue;
     }
     try {

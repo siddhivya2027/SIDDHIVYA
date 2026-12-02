@@ -186,4 +186,4 @@ connector credentials) matter only for §9. Full detail: [`docs/DEPLOYMENT.md`](
 
 ---
 
-_Last updated: 2026-11-12 (public website made production: real contacts, calculators, SEO). Owners: Salvin Jones (Founder & Director), Shalini L (MD & CEO). Governs `docs/` — if they disagree, this file wins._
+_Last updated: 2026-11-12 (public website made production: real contacts, calculators, SEO). Owners: EntraBuild leadership. Governs `docs/` — if they disagree, this file wins._

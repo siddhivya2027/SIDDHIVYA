@@ -52,17 +52,17 @@ test("A04 a forged or expired cookie is not accepted", async () => {
 test("A05 owner adds a team member and a seller login (temporary password, must change)", async () => {
   const { POST } = await import("@/app/api/v1/users/route");
   const { POST: login } = await import("@/app/api/auth/login/route");
-  const m = await R<{ tempPassword: string }>(POST(req("/api/v1/users", { cookie: owner, body: { name: "Shalini L", email: "shalini@example.com", role: "manager" } })));
+  const m = await R<{ tempPassword: string }>(POST(req("/api/v1/users", { cookie: owner, body: { name: "Team Manager", email: "manager@example.com", role: "manager" } })));
   assert.equal(m.status, 200); assert.equal(m.body.tempPassword.length, 10);
-  manager = cookieOf((await R(login(req("/x", { body: { email: "shalini@example.com", password: m.body.tempPassword } })))).res);
+  manager = cookieOf((await R(login(req("/x", { body: { email: "manager@example.com", password: m.body.tempPassword } })))).res);
   assert.equal((await R(POST(req("/api/v1/users", { cookie: owner, body: { name: "No Shop", email: "ns@example.com", role: "seller" } })))).status, 422, "seller login needs a seller");
-  const s = await R<{ tempPassword: string }>(POST(req("/api/v1/users", { cookie: owner, body: { name: "Lakshmi", email: "lakshmi@example.com", role: "seller", clientId: "seller-1" } })));
+  const s = await R<{ tempPassword: string }>(POST(req("/api/v1/users", { cookie: owner, body: { name: "Shop Owner", email: "seller@example.com", role: "seller", clientId: "seller-1" } })));
   sellerPw = s.body.tempPassword;
-  const sl = await R<{ mustChange: boolean }>(login(req("/x", { body: { email: "lakshmi@example.com", password: sellerPw } })));
+  const sl = await R<{ mustChange: boolean }>(login(req("/x", { body: { email: "seller@example.com", password: sellerPw } })));
   assert.equal(sl.body.mustChange, true); seller = cookieOf(sl.res);
   const s2 = await R<{ tempPassword: string }>(POST(req("/api/v1/users", { cookie: owner, body: { name: "Other", email: "other@example.com", role: "seller", clientId: "seller-2" } })));
   seller2 = cookieOf((await R(login(req("/x", { body: { email: "other@example.com", password: s2.body.tempPassword } })))).res);
-  assert.equal((await R(POST(req("/api/v1/users", { cookie: owner, body: { name: "Dup", email: "LAKSHMI@example.com", role: "manager" } })))).status, 409, "same email twice");
+  assert.equal((await R(POST(req("/api/v1/users", { cookie: owner, body: { name: "Dup", email: "SELLER@example.com", role: "manager" } })))).status, 409, "same email twice");
 });
 
 test("A06 sellers cannot manage logins, save data, keys, publish or fetch orders", async () => {
@@ -106,7 +106,7 @@ test("A08 seller approves their own product in the app; cannot touch another sel
   assert.equal(no.status, 404);
   assert.equal((await R(POST(req("/a", { cookie: manager, body: { lid: "L1", decision: "approved" } })))).status, 403, "only the seller approves here");
   const ok = await R<{ receipt: string; launch: { approval: { state: string; by: string } } }>(POST(req("/a", { cookie: seller, body: { lid: "L1", decision: "approved" } })));
-  assert.equal(ok.status, 200); assert.equal(ok.body.launch.approval.state, "approved"); assert.equal(ok.body.launch.approval.by, "Lakshmi");
+  assert.equal(ok.status, 200); assert.equal(ok.body.launch.approval.state, "approved"); assert.equal(ok.body.launch.approval.by, "Shop Owner");
   const doc = await db.doc.findUnique({ where: { kind_id: { kind: "launch", id: "L1" } } });
   assert.equal((doc!.data as { approval: { state: string } }).approval.state, "approved", "written to the database");
 });
@@ -176,7 +176,7 @@ test("A13 morning job: refuses without the secret; runs and sends nothing when T
 test("A14 website leads are saved to the database", async () => {
   const { POST } = await import("@/app/api/v1/leads/route");
   const before = (await db.doc.findMany({ where: { kind: "lead" } })).length;
-  const r = await POST(req("/l", { body: { kind: "enquiry", name: "Ravi Kumar", phone: "9876543210", email: "ravi@example.com", agency: "Ravi Sweets", interest: SERVICES[0], message: "Want to sell on Amazon", consent: true, website: "" } }));
+  const r = await POST(req("/l", { body: { kind: "enquiry", name: "Test Buyer", phone: "9876543210", email: "buyer@example.com", agency: "Buyer Sweets", interest: SERVICES[0], message: "Want to sell on Amazon", consent: true, website: "" } }));
   assert.ok(r.status < 300, `status ${r.status}: ${await r.clone().text()}`);
   assert.equal((await db.doc.findMany({ where: { kind: "lead" } })).length, before + 1);
 });
@@ -190,7 +190,7 @@ test("A15 seller sends a new product with photos; it lands with the team as a dr
   assert.equal(r.status, 200);
   const l = r.body.launch;
   assert.equal(l.clientId, "seller-1", "always the seller's own shop");
-  assert.equal(l.submitted.by, "Lakshmi"); assert.equal(l.approval.state, "not_sent");
+  assert.equal(l.submitted.by, "Shop Owner"); assert.equal(l.approval.state, "not_sent");
   assert.ok(l.listings.length >= 10, "listings written for every app"); assert.equal(l.photos.length, 1);
   const doc = await db.doc.findUnique({ where: { kind_id: { kind: "launch", id: l.id } } });
   assert.ok(doc, "saved in the database"); assert.equal(doc!.clientId, "seller-1");
@@ -216,7 +216,7 @@ test("A17 owner reset: off without the code; wrong code or non-owner refused; ri
   assert.equal((await POST(req("/r", { body: body({ code: "short" }) }))).status, 403, "too-short code never works");
   process.env.OWNER_RESET_CODE = "reset-code-0123456789";
   assert.equal((await POST(req("/r", { body: body({ code: "reset-code-WRONG-6789" }) }))).status, 401);
-  assert.equal((await POST(req("/r", { body: body({ email: "shalini@example.com" }) }))).status, 401, "only the owner");
+  assert.equal((await POST(req("/r", { body: body({ email: "manager@example.com" }) }))).status, 401, "only the owner");
   assert.equal((await POST(req("/r", { body: body() }))).status, 200);
   assert.equal((await login(req("/l", { body: { email: "siddhivya2027@gmail.com", password: "a-strong-password-1" } }))).status, 401, "old password stops working");
   assert.equal((await login(req("/l", { body: { email: "siddhivya2027@gmail.com", password: "brand-new-password-1" } }))).status, 200);

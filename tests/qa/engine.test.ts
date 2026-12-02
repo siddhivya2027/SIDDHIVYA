@@ -105,7 +105,7 @@ test("E12 structured data is valid JSON-LD with Product + FAQPage and keywords",
 
 test("E13 AI summary lists brand, price, places and local names", () => {
   const s = aiSummary(kaju({ areas: "Vijayawada", localNames: "kaju barfi" }), "Vijayawada");
-  assert.match(s, /# Sri Lakshmi Sweets Kaju Katli/);
+  assert.match(s, /# Madurai Sweets Kaju Katli/);
   assert.match(s, /Price: Rs 320/);
   assert.match(s, /Sold in \/ delivers to: Vijayawada/);
   assert.match(s, /Also called: kaju barfi/);

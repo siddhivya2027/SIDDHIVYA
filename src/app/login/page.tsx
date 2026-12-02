@@ -31,7 +31,7 @@ export default function LoginPage() {
 function DemoLogin() {
   const router = useRouter();
   const { session, hydrated, signIn, brand } = useStore();
-  const { register, handleSubmit, formState: { errors } } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { name: "Ananya Rao", role: "admin" } });
+  const { register, handleSubmit, formState: { errors } } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { name: "Agency Admin", role: "admin" } });
   const enter = (v: Form) => {
     signIn({ name: v.name, role: v.role as Role, email: "demo.user@siddhivya.example" });
     router.push("/overview");

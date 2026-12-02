@@ -7,9 +7,9 @@ Use two browsers (or one normal + one private window): **Browser A = team**, **B
 
 | Who | Name | Date |
 |---|---|---|
-| Tester 1 | Salvin Jones (Entraiot) | |
-| Tester 2 | Shalini L, MD & CEO (Entraiot) — sign-off | |
-| Client check | Namachivayam (SIDDHIVYA) | |
+| Tester 1 | Developer (EntraBuild) | |
+| Tester 2 | EntraBuild sign-off | |
+| Client check | Agency owner (SIDDHIVYA) | |
 
 ---
 
@@ -19,8 +19,8 @@ Use two browsers (or one normal + one private window): **Browser A = team**, **B
 |---|---|---|---|
 | L1 | Open `/login` after the first owner exists | Normal sign-in only; "Create the owner account" never shows again | |
 | L2 | Sign in with a wrong password, then with an email that doesn't exist | Same message both times: "Email or password is not right." | |
-| L3 | Team & logins → Add team member (Shalini) | Temporary password shown once, with Copy | |
-| L4 | Sign in as Shalini (Browser B) | Forced to set a new password before anything else | |
+| L3 | Team & logins → Add team member (manager) | Temporary password shown once, with Copy | |
+| L4 | Sign in as that manager (Browser B) | Forced to set a new password before anything else | |
 | L5 | Sellers → Add seller → Give login → sign in as the seller (Browser B) | Seller lands on "Dashboard" and sees only Dashboard, "My products" and "Orders & money" | |
 | L6 | As the seller, type `/team`, `/sellers`, `/channels`, `/manual` in the address bar | Sent back to the Dashboard every time | |
 | L7 | Team & logins → Switch off the seller's login, then refresh Browser B | Seller is signed out at once | |
@@ -81,6 +81,8 @@ Use two browsers (or one normal + one private window): **Browser A = team**, **B
 | U15 | Seller login → bell | Only their own products and orders — no leads, no other sellers | |
 | U16 | Reel maker → product not yet approved → any post button | Blocked: "The seller has not approved this product yet" | |
 | U17 | Step-by-step post → Mark posted without a link | Refused — the Instagram/Facebook post link is needed. With link: status shows "Live — marked by hand" | |
+
+| U18 | Approved product with no app keys → ONE CLICK | Nothing downloads. A popup lists: live / upload file ready / not connected. Each upload-file row in step 9 has Download file (+ Photos) | |
 
 ## 2b. Seller onboarding checklist
 

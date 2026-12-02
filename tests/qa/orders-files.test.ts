@@ -5,12 +5,12 @@ import { importSettlements, manualToOrders, sampleOrders, unitsSold } from "@/li
 import type { ManualOrder } from "@/lib/launch/types";
 import { DAY, kaju, setup } from "./fixtures";
 
-const hand = (o: Partial<ManualOrder>): ManualOrder => ({ id: "H-1", clientId: "seller-1", launchId: "L1", channel: "whatsapp", ts: Date.UTC(2026, 10, 20), qty: 2, sale: 640, fees: 0, note: "Ravi, Benz Circle", by: "Team", ...o });
+const hand = (o: Partial<ManualOrder>): ManualOrder => ({ id: "H-1", clientId: "seller-1", launchId: "L1", channel: "whatsapp", ts: Date.UTC(2026, 10, 20), qty: 2, sale: 640, fees: 0, note: "Buyer, Benz Circle", by: "Team", ...o });
 
 test("O01 hand order (direct WhatsApp/phone) is paid the same day, full amount", () => {
   const [o] = manualToOrders([hand({})]);
   assert.equal(o.payout, 640); assert.equal(o.payoutOn, o.ts); assert.equal(o.status, "By hand"); assert.equal(o.sample, false);
-  assert.match(o.orderId!, /Ravi/);
+  assert.match(o.orderId!, /Buyer/);
 });
 
 test("O02 hand order from an app follows that app's payout days, minus fees", () => {

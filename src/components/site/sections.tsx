@@ -252,7 +252,7 @@ function DashboardMock() {
   const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
   const area = `${line} L${W} ${H} L0 ${H}Z`;
   const split: [string, number, string][] = [["Amazon", 46, "var(--accent)"], ["Flipkart", 28, "var(--ai)"], ["Meesho", 16, "var(--g-light, #ffd59a)"], ["Quick apps", 10, "var(--pos)"]];
-  const sellers: [string, string, number][] = [["Kanchi Silks", "Amazon · Flipkart · Myntra", 82], ["Sri Lakshmi Sweets", "Amazon · Blinkit", 64], ["Kovai Home Decor", "Flipkart · Meesho", 47]];
+  const sellers: [string, string, number][] = [["Kanchi Silks", "Amazon · Flipkart · Myntra", 82], ["Madurai Sweets", "Amazon · Blinkit", 64], ["Kovai Home Decor", "Flipkart · Meesho", 47]];
   return (
     <div className="glass-card overflow-hidden rounded-3xl">
       <div className="flex items-center justify-between border-b border-white/30 px-5 py-3">

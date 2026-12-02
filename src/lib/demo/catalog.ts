@@ -2,18 +2,18 @@ import type { Client, Employee } from "./types";
 
 /** Fictional agency staff and client businesses used only for the demo environment. */
 export const EMPLOYEES: Employee[] = [
-  { id: "e1", name: "Ananya Rao", title: "Agency Admin", email: "ananya@siddhivya.example" },
-  { id: "e2", name: "Rohit Menon", title: "Account Manager", email: "rohit@siddhivya.example" },
-  { id: "e3", name: "Sneha Kulkarni", title: "Performance Marketer", email: "sneha@siddhivya.example" },
-  { id: "e4", name: "Imran Sheikh", title: "Marketplace Specialist", email: "imran@siddhivya.example" },
-  { id: "e5", name: "Divya Nair", title: "Creative Designer", email: "divya@siddhivya.example" },
-  { id: "e6", name: "Karthik Iyer", title: "Data Analyst", email: "karthik@siddhivya.example" },
+  { id: "e1", name: "Agency Admin", title: "Agency Admin", email: "admin@siddhivya.example" },
+  { id: "e2", name: "Account Manager", title: "Account Manager", email: "accounts@siddhivya.example" },
+  { id: "e3", name: "Performance Marketer", title: "Performance Marketer", email: "ads@siddhivya.example" },
+  { id: "e4", name: "Marketplace Specialist", title: "Marketplace Specialist", email: "marketplace@siddhivya.example" },
+  { id: "e5", name: "Creative Designer", title: "Creative Designer", email: "creative@siddhivya.example" },
+  { id: "e6", name: "Data Analyst", title: "Data Analyst", email: "data@siddhivya.example" },
 ];
 
 export const CLIENTS: Client[] = [
-  { id: "aarvi", name: "Aarvi Living", industry: "Home & Kitchen", city: "Bengaluru", since: "2024-03-12", status: "active", contact: { name: "Meera Shetty", email: "meera@aarviliving.example" }, team: ["e2", "e3", "e4", "e5"], hue: 28, retainer: 185000, demoData: true },
-  { id: "tarang", name: "Tarang Naturals", industry: "Beauty & Personal Care", city: "Jaipur", since: "2024-09-02", status: "active", contact: { name: "Vikram Rathore", email: "vikram@tarangnaturals.example" }, team: ["e2", "e3", "e6"], hue: 150, retainer: 120000, demoData: true },
-  { id: "kridha", name: "Kridha Active", industry: "Sports & Fitness", city: "Pune", since: "2025-01-20", status: "active", contact: { name: "Aditi Deshmukh", email: "aditi@kridhaactive.example" }, team: ["e1", "e4", "e5", "e6"], hue: 255, retainer: 140000, demoData: true },
+  { id: "aarvi", name: "Aarvi Living", industry: "Home & Kitchen", city: "Bengaluru", since: "2024-03-12", status: "active", contact: { name: "Shop owner", email: "owner@aarviliving.example" }, team: ["e2", "e3", "e4", "e5"], hue: 28, retainer: 185000, demoData: true },
+  { id: "tarang", name: "Tarang Naturals", industry: "Beauty & Personal Care", city: "Jaipur", since: "2024-09-02", status: "active", contact: { name: "Shop owner", email: "owner@tarangnaturals.example" }, team: ["e2", "e3", "e6"], hue: 150, retainer: 120000, demoData: true },
+  { id: "kridha", name: "Kridha Active", industry: "Sports & Fitness", city: "Pune", since: "2025-01-20", status: "active", contact: { name: "Shop owner", email: "owner@kridhaactive.example" }, team: ["e1", "e4", "e5", "e6"], hue: 255, retainer: 140000, demoData: true },
 ];
 
 /** [name, category, price, amazon units/day, flipkart factor (0 = not listed), daily growth %, conversion rate, amazon days of cover] */
